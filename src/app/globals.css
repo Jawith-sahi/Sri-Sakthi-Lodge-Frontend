@@ -1,0 +1,289 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Brand tokens: Royal Blue & Champagne Gold Luxury Theme
+   Primary Blue: #102B50
+   Secondary Blue: #1C4675
+   Champagne Gold: #C6A052
+   Soft Gold: #E4C987
+   Light Background: #F5F7FB
+   Dark Background: #101C30
+------------------------------------------------------------------- */
+@theme {
+  --color-primary-50: #f0f4fa;
+  --color-primary-100: #dbe7f7;
+  --color-primary-200: #b1cced;
+  --color-primary-300: #7da8d9;
+  --color-primary-400: #4e88c7;
+  --color-primary-500: #2e6db3;
+  --color-primary-600: #245892;
+  --color-primary-700: #1C4675;
+  --color-primary-800: #163863;
+  --color-primary-900: #102B50;
+  --color-primary-950: #0a1728;
+  --color-primary: #102B50;
+
+  --color-secondary-500: #245892;
+  --color-secondary-600: #1C4675;
+  --color-secondary-700: #163863;
+  --color-secondary: #1C4675;
+
+  --color-royal-500: #245892;
+  --color-royal-600: #1C4675;
+  --color-royal-700: #102B50;
+  --color-royal: #1C4675;
+
+  --color-accent-50: #fcf9f2;
+  --color-accent-100: #f8f1de;
+  --color-accent-200: #f0dfb7;
+  --color-accent-300: #E4C987;
+  --color-accent-400: #d6b56b;
+  --color-accent-500: #C6A052;
+  --color-accent-600: #ad863c;
+  --color-accent-700: #8a682c;
+  --color-accent-800: #6b5022;
+  --color-accent-900: #523c17;
+  --color-accent: #C6A052;
+
+  --color-gold: #C6A052;
+  --color-gold-soft: #E4C987;
+  --color-gold-50: #fcf9f2;
+  --color-gold-100: #f8f1de;
+  --color-gold-200: #f0dfb7;
+  --color-gold-300: #E4C987;
+  --color-gold-400: #d6b56b;
+  --color-gold-500: #C6A052;
+
+  --color-surface: #EAF0F8;
+  --color-surface-soft: #F2F6FB;
+  --color-surface-card: #FFFFFF;
+  --color-surface-dark: #101C30;
+  --color-line: #D0DEEC;
+  --color-line-dark: #1d2d46;
+  --color-ink: #102B50;
+  --color-muted: #4e607b;
+
+  --color-success-50: #e8f6ee;
+  --color-success-600: #1b7f4b;
+  --color-success-700: #14663b;
+  --color-warning-50: #fff4e0;
+  --color-warning-600: #b45309;
+  --color-warning-700: #92400e;
+  --color-danger-50: #fdecea;
+  --color-danger-600: #b42318;
+  --color-danger-700: #912018;
+
+  --font-sans: var(--font-manrope), var(--font-tamil), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: var(--font-cormorant), Georgia, Cambria, "Times New Roman", serif;
+
+  --radius-card: 1rem;
+  --shadow-card: 0 4px 24px -2px rgba(16, 43, 80, 0.08), 0 2px 8px -1px rgba(16, 43, 80, 0.04);
+  --shadow-pop: 0 20px 48px -4px rgba(16, 43, 80, 0.22);
+  --shadow-gold: 0 10px 30px -5px rgba(198, 160, 82, 0.35);
+  --shadow-gold-sm: 0 4px 14px 0 rgba(198, 160, 82, 0.25);
+}
+
+@utility bg-gold-gradient {
+  background: linear-gradient(135deg, #C6A052 0%, #E4C987 50%, #C6A052 100%);
+}
+
+@utility bg-gold-dark {
+  background: linear-gradient(135deg, #a48135 0%, #C6A052 50%, #8a682c 100%);
+}
+
+@utility bg-royal-gradient {
+  background: linear-gradient(135deg, #102B50 0%, #1C4675 60%, #101C30 100%);
+}
+
+@utility text-gold-gradient {
+  background: linear-gradient(135deg, #E4C987 0%, #C6A052 50%, #ad863c 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+@utility glass-dark {
+  background: rgba(16, 28, 48, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(198, 160, 82, 0.22);
+}
+
+@utility glass-light {
+  background: rgba(245, 247, 251, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(198, 160, 82, 0.18);
+}
+
+@utility container-page {
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @media (min-width: 640px) {
+    padding-inline: 1.5rem;
+  }
+  @media (min-width: 1024px) {
+    padding-inline: 2rem;
+  }
+}
+
+:root {
+  --bg-current: #EAF0F8;
+  --text-current: #102B50;
+  --card-bg: #FFFFFF;
+  --card-border: #D0DEEC;
+}
+
+.dark, [data-theme="dark"] {
+  --bg-current: #101C30;
+  --text-current: #F5F7FB;
+  --card-bg: #14233a;
+  --card-border: rgba(198, 160, 82, 0.22);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  html[lang="ta"] body {
+    font-family: var(--font-tamil), var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+    line-height: 1.7;
+  }
+  body {
+    background: #EAF0F8;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  .dark body, body.dark {
+    background: #101C30;
+    color: #F5F7FB;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent-500);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  /* Comfortable minimum tap size on touch devices */
+  button,
+  [role="button"],
+  a.btn {
+    touch-action: manipulation;
+  }
+  button,
+  input,
+  optgroup,
+  select,
+  textarea {
+    font-family: inherit;
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+  }
+  dialog::backdrop {
+    background: rgba(16, 28, 48, 0.65);
+    backdrop-filter: blur(4px);
+  }
+  img,
+  video {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+@layer components {
+  .prose-policy p {
+    margin-bottom: 1rem;
+    line-height: 1.75;
+    color: var(--color-ink);
+  }
+  .prose-policy h2 {
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--color-primary-900);
+  }
+  .prose-policy ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .prose-policy li {
+    margin-bottom: 0.4rem;
+    line-height: 1.7;
+  }
+}
+
+/* Luxury Shimmer with Champagne Gold tint */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+.skeleton {
+  background: linear-gradient(90deg, rgba(16, 43, 80, 0.05) 25%, rgba(198, 160, 82, 0.15) 37%, rgba(16, 43, 80, 0.05) 63%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease infinite;
+}
+
+.dark .skeleton {
+  background: linear-gradient(90deg, rgba(20, 36, 58, 0.8) 25%, rgba(198, 160, 82, 0.22) 37%, rgba(20, 36, 58, 0.8) 63%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .no-print,
+  .print\:hidden,
+  header,
+  nav,
+  footer,
+  aside,
+  #sticky-contact-bar,
+  [data-sonner-toaster],
+  [data-radix-scroll-area-viewport],
+  .print-hide {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    height: auto !important;
+    font-size: 12pt !important;
+  }
+
+  /* Full-width layout for print */
+  main {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+
+  /* Page settings */
+  @page {
+    margin: 8mm 10mm;
+    size: A4 portrait;
+  }
+}
