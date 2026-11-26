@@ -19,17 +19,22 @@ export function RoomOption({ option, nights, onSelect, highlighted, initialRooms
   const soldOut = !(Number(option.availableCount) > 0);
   const hasPrice = Number.isFinite(Number(option.ratePerNight)) && Number(option.ratePerNight) > 0;
 
-  const allRoomNumbers = Array.isArray(option.allRoomNumbers) && option.allRoomNumbers.length > 0
-    ? option.allRoomNumbers
-    : (Array.isArray(option.availableRoomNumbers) ? option.availableRoomNumbers : []);
+  const allRoomNumbers = Array.from(
+    new Set([
+      ...(Array.isArray(option.allRoomNumbers) ? option.allRoomNumbers : []),
+      ...(Array.isArray(option.availableRoomNumbers) ? option.availableRoomNumbers : []),
+      ...(Array.isArray(option.bookedRoomNumbers) ? option.bookedRoomNumbers : []),
+      ...(Array.isArray(option.blockedRoomNumbers) ? option.blockedRoomNumbers : []),
+    ].map((s) => String(s).trim()))
+  ).filter(Boolean).sort((a, b) => Number(a) - Number(b));
 
-  const availableSet = new Set(Array.isArray(option.availableRoomNumbers) ? option.availableRoomNumbers : []);
-  const bookedSet = new Set(Array.isArray(option.bookedRoomNumbers) ? option.bookedRoomNumbers : []);
-  const blockedSet = new Set(Array.isArray(option.blockedRoomNumbers) ? option.blockedRoomNumbers : []);
+  const availableSet = new Set((option.availableRoomNumbers || []).map((s) => String(s).trim()));
+  const bookedSet = new Set((option.bookedRoomNumbers || []).map((s) => String(s).trim()));
+  const blockedSet = new Set((option.blockedRoomNumbers || []).map((s) => String(s).trim()));
 
   // Initialize selected rooms with available rooms up to initialRoomsCount
   const [selectedRooms, setSelectedRooms] = useState(() => {
-    const avail = Array.isArray(option.availableRoomNumbers) ? option.availableRoomNumbers : [];
+    const avail = (option.availableRoomNumbers || []).map((s) => String(s).trim());
     if (avail.length > 0) {
       const take = Math.min(Math.max(1, Number(initialRoomsCount) || 1), avail.length);
       return avail.slice(0, take);
@@ -38,10 +43,10 @@ export function RoomOption({ option, nights, onSelect, highlighted, initialRooms
   });
 
   useEffect(() => {
-    const avail = Array.isArray(option.availableRoomNumbers) ? option.availableRoomNumbers : [];
+    const avail = (option.availableRoomNumbers || []).map((s) => String(s).trim());
     if (avail.length > 0) {
       setSelectedRooms((prev) => {
-        const stillValid = prev.filter((r) => avail.includes(r));
+        const stillValid = prev.filter((r) => avail.includes(String(r).trim()));
         if (stillValid.length > 0) return stillValid;
         const take = Math.min(Math.max(1, Number(initialRoomsCount) || 1), avail.length);
         return avail.slice(0, take);
@@ -52,12 +57,13 @@ export function RoomOption({ option, nights, onSelect, highlighted, initialRooms
   }, [option.availableRoomNumbers, initialRoomsCount]);
 
   const toggleRoom = (roomNum) => {
-    if (!availableSet.has(roomNum)) return;
+    const s = String(roomNum).trim();
+    if (!availableSet.has(s)) return;
     setSelectedRooms((prev) => {
-      if (prev.includes(roomNum)) {
-        return prev.filter((r) => r !== roomNum);
+      if (prev.includes(s)) {
+        return prev.filter((r) => r !== s);
       } else {
-        return [...prev, roomNum];
+        return [...prev, s];
       }
     });
   };
@@ -195,19 +201,20 @@ export function RoomOption({ option, nights, onSelect, highlighted, initialRooms
 
           <div className="flex flex-wrap gap-2">
             {allRoomNumbers.map((roomNum) => {
-              const isAvailable = availableSet.has(roomNum);
-              const isSelected = selectedRooms.includes(roomNum);
+              const numStr = String(roomNum).trim();
+              const isAvailable = availableSet.has(numStr);
+              const isSelected = selectedRooms.includes(numStr);
 
               if (!isAvailable) {
-                const isBooked = bookedSet.has(roomNum);
-                const isBlocked = blockedSet.has(roomNum);
+                const isBlocked = blockedSet.has(numStr);
+                const isBooked = bookedSet.has(numStr) || !isBlocked;
                 const statusLabel = isBooked && !isBlocked
-                  ? t("booked")
+                  ? (t("booked") || "Booked")
                   : (t("unavailable") || "Unavailable");
 
                 return (
                   <span
-                    key={roomNum}
+                    key={numStr}
                     className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg bg-gray-100 text-gray-400 border border-gray-200 cursor-not-allowed select-none line-through"
                     title={
                       isBooked && !isBlocked
@@ -215,17 +222,17 @@ export function RoomOption({ option, nights, onSelect, highlighted, initialRooms
                         : "Room unavailable for these dates"
                     }
                   >
-                    {roomNum} ({statusLabel})
+                    {numStr} ({statusLabel})
                   </span>
                 );
               }
 
               return (
                 <button
-                  key={roomNum}
+                  key={numStr}
                   type="button"
-                  onClick={() => toggleRoom(roomNum)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-all border ${
+                  onClick={() => toggleRoom(numStr)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-all border cursor-pointer ${
                     isSelected
                       ? "bg-accent-600 text-white border-accent-600 shadow-sm ring-2 ring-accent-300"
                       : "bg-white hover:bg-accent-50 text-primary-950 border-line hover:border-accent-400"
@@ -236,7 +243,7 @@ export function RoomOption({ option, nights, onSelect, highlighted, initialRooms
                       isSelected ? "bg-white ring-1 ring-white" : "bg-emerald-500"
                     }`}
                   />
-                  Room {roomNum}
+                  Room {numStr}
                   {isSelected ? <Check className="h-3 w-3 ml-0.5" /> : null}
                 </button>
               );

@@ -410,12 +410,13 @@ export function BookingDetail({ id }) {
                     </label>
                     <select
                       id="manual-payment-select"
-                      value={booking.paymentStatus === "paid" ? "paid" : (!isWalkIn && booking.paymentStatus === "partial") ? "partial" : "unpaid"}
+                      value={booking.paymentStatus === "paid" ? "paid" : (!isWalkIn && booking.paymentStatus === "partial") ? "partial" : booking.paymentStatus === "pending" ? "pending" : "unpaid"}
                       onChange={(e) => handlePaymentStatusSelect(e.target.value)}
                       disabled={updatingPayment}
                       className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-primary-950 shadow-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50 cursor-pointer"
                     >
                       <option value="unpaid">Unpaid</option>
+                      {booking.paymentStatus === "pending" && <option value="pending">Pending verification</option>}
                       {!isWalkIn && <option value="partial">Advance paid</option>}
                       <option value="paid">Fully paid</option>
                     </select>
@@ -506,8 +507,25 @@ export function BookingDetail({ id }) {
             <ul className="mt-3 divide-y divide-line rounded-[var(--radius-card)] border border-line bg-white text-sm">
               {booking.payments.map((p) => (
                 <li key={p.id} className="flex flex-wrap justify-between gap-2 px-4 py-2.5">
-                  <span className="capitalize font-medium">{p.method} · <span className={p.status === "paid" ? "text-emerald-700 font-bold" : p.status === "failed" ? "text-rose-700 font-bold" : "text-amber-700 font-bold"}>{p.status}</span>{p.reference ? ` · Ref: ${p.reference}` : ""}</span>
-                  <span>{formatINR(p.amount)} · {formatDateTimeIST(p.paidAt, "en")}</span>
+                  <span className="capitalize font-medium">
+                    {p.method} ·{" "}
+                    <span
+                      className={
+                        p.status === "paid"
+                          ? "text-emerald-700 font-bold"
+                          : p.status === "failed"
+                          ? "text-rose-700 font-bold"
+                          : "text-amber-700 font-bold"
+                      }
+                    >
+                      {p.status === "paid" ? "Paid" : p.status === "pending" ? "Pending" : p.status}
+                    </span>
+                    {p.reference ? ` · Ref: ${p.reference}` : ""}
+                  </span>
+                  <span>
+                    {formatINR(p.amount)}
+                    {p.paidAt ? ` · ${formatDateTimeIST(p.paidAt, "en")}` : ""}
+                  </span>
                 </li>
               ))}
             </ul>

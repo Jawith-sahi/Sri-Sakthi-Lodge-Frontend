@@ -400,6 +400,7 @@ export function BookingsList() {
           options={[
             { value: "", label: "All" },
             { value: "unpaid", label: "Unpaid" },
+            { value: "pending", label: "Pending verification" },
             { value: "partial", label: "Advance paid" },
             { value: "paid", label: "Fully paid" },
           ]}

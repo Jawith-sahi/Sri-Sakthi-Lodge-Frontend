@@ -9,7 +9,7 @@ import { Input, Select, Textarea } from "@/components/ui/Field";
 import { Modal } from "@/components/ui/Modal";
 import { Notice } from "@/components/ui/States";
 import { adminCreateBooking } from "@/lib/api/bookings.api";
-import { adminListRooms, listBlockedDates } from "@/lib/api/rooms.api";
+import { adminListRooms, listBlockedDates, searchAvailability } from "@/lib/api/rooms.api";
 import { getAdminErrorMessage } from "@/lib/api/errors";
 import { walkInSchema } from "@/lib/schemas";
 import { addDaysISO, formatDate, todayIST } from "@/lib/utils/format";
@@ -19,7 +19,9 @@ import { pick } from "@/lib/utils/localize";
 export function WalkInDialog({ open, onClose, onCreated }) {
   const [rooms, setRooms] = useState([]);
   const [blockedDates, setBlockedDates] = useState([]);
+  const [bookedRooms, setBookedRooms] = useState([]);
   const [loadingBlocked, setLoadingBlocked] = useState(false);
+  const [loadingBooked, setLoadingBooked] = useState(false);
   const [error, setError] = useState("");
   const [selectedRooms, setSelectedRooms] = useState([]);
 
@@ -71,6 +73,7 @@ export function WalkInDialog({ open, onClose, onCreated }) {
     setSelectedRooms([]);
     setError("");
     setBlockedDates([]);
+    setBookedRooms([]);
 
     adminListRooms({ status: "active", pageSize: 100 })
       .then((res) => setRooms(res.items || []))
@@ -98,6 +101,51 @@ export function WalkInDialog({ open, onClose, onCreated }) {
       .finally(() => setLoadingBlocked(false));
   }, [selectedRoomId, setValue]);
 
+  // Load booked room numbers whenever room type or dates change
+  useEffect(() => {
+    if (!selectedRoomId || !currentCheckIn || !currentCheckOut || currentCheckIn >= currentCheckOut) {
+      setBookedRooms([]);
+      return;
+    }
+
+    let active = true;
+    setLoadingBooked(true);
+    searchAvailability({ checkIn: currentCheckIn, checkOut: currentCheckOut, rooms: 0 })
+      .then((res) => {
+        if (!active) return;
+        const list = res?.results || (Array.isArray(res) ? res : []);
+        const matched = list.find(
+          (r) => String(r.id) === String(selectedRoomId) || String(r.roomId) === String(selectedRoomId)
+        );
+        if (matched) {
+          const booked = (matched.bookedRoomNumbers || []).map((n) => String(n).trim()).filter(Boolean);
+          setBookedRooms(booked);
+
+          // Automatically unselect any currently selected rooms that are booked
+          setSelectedRooms((prev) => {
+            const next = prev.filter((r) => !booked.includes(String(r).trim()));
+            if (next.length !== prev.length) {
+              setValue("roomNumber", next.join(", "), { shouldValidate: true });
+              setValue("rooms", next.length || 1, { shouldValidate: true });
+            }
+            return next;
+          });
+        } else {
+          setBookedRooms([]);
+        }
+      })
+      .catch((err) => {
+        console.warn("Failed to check room availability for walk-in:", err);
+      })
+      .finally(() => {
+        if (active) setLoadingBooked(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [selectedRoomId, currentCheckIn, currentCheckOut, setValue]);
+
   // Find the selected room details
   const currentRoom = useMemo(() => {
     return rooms.find((r) => String(r.id) === String(selectedRoomId));
@@ -119,6 +167,12 @@ export function WalkInDialog({ open, onClose, onCreated }) {
     ).sort((a, b) => Number(a) - Number(b));
   }, [currentRoom]);
 
+  // Check if a specific room number is booked on these dates
+  const isRoomBooked = (roomNum) => {
+    const s = String(roomNum).trim();
+    return bookedRooms.some((b) => String(b).trim() === s);
+  };
+
   // Check if a specific room number conflicts with any blocked dates for the given checkIn & checkOut
   const getBlockedConflict = (roomNum, cIn, cOut) => {
     if (!cIn || !cOut) return null;
@@ -135,19 +189,22 @@ export function WalkInDialog({ open, onClose, onCreated }) {
     });
   };
 
-  // Check if any currently selected room number has an active block conflict
+  // Check if any currently selected room number has an active block or booking conflict
   const activeConflicts = useMemo(() => {
     if (selectedRooms.length === 0 || !currentCheckIn || !currentCheckOut) return [];
     return selectedRooms
       .map((num) => {
-        const conflict = getBlockedConflict(num, currentCheckIn, currentCheckOut);
-        return conflict ? { roomNumber: num, ...conflict } : null;
+        const blockConflict = getBlockedConflict(num, currentCheckIn, currentCheckOut);
+        if (blockConflict) return { roomNumber: num, type: "blocked", ...blockConflict };
+        if (isRoomBooked(num)) return { roomNumber: num, type: "booked" };
+        return null;
       })
       .filter(Boolean);
-  }, [selectedRooms, currentCheckIn, currentCheckOut, blockedDates]);
+  }, [selectedRooms, currentCheckIn, currentCheckOut, blockedDates, bookedRooms]);
 
   // Multi-select room toggling
   const toggleRoomNumber = (num) => {
+    if (isRoomBooked(num)) return;
     const conflict = getBlockedConflict(num, currentCheckIn, currentCheckOut);
     if (conflict) return;
 
@@ -165,7 +222,7 @@ export function WalkInDialog({ open, onClose, onCreated }) {
 
   const selectAllAvailable = () => {
     const available = availableUnitNumbers.filter(
-      (num) => !getBlockedConflict(num, currentCheckIn, currentCheckOut)
+      (num) => !isRoomBooked(num) && !getBlockedConflict(num, currentCheckIn, currentCheckOut)
     );
     setSelectedRooms(available);
     setValue("roomNumber", available.join(", "), { shouldValidate: true });
@@ -198,10 +255,12 @@ export function WalkInDialog({ open, onClose, onCreated }) {
     }
 
     if (activeConflicts.length > 0) {
-      const conflictNums = activeConflicts.map((c) => c.roomNumber).join(", ");
-      setError(
-        `Selected Room(s) ${conflictNums} are blocked for maintenance on these dates. Please unselect them or change dates.`
-      );
+      const booked = activeConflicts.filter((c) => c.type === "booked").map((c) => c.roomNumber);
+      const blocked = activeConflicts.filter((c) => c.type === "blocked").map((c) => c.roomNumber);
+      const msgs = [];
+      if (booked.length > 0) msgs.push(`Selected Room(s) ${booked.join(", ")} are already booked on these dates (Confirmed / Checked-in).`);
+      if (blocked.length > 0) msgs.push(`Selected Room(s) ${blocked.join(", ")} are blocked for maintenance.`);
+      setError(msgs.join(" "));
       return;
     }
 
@@ -292,7 +351,7 @@ export function WalkInDialog({ open, onClose, onCreated }) {
           >
             {!selectedRoomId ? (
               <p className="text-xs text-muted italic">Choose a room type first to select room numbers…</p>
-            ) : loadingBlocked ? (
+            ) : loadingBlocked || loadingBooked ? (
               <p className="text-xs text-muted">Checking room availability…</p>
             ) : availableUnitNumbers.length === 0 ? (
               <p className="text-xs text-muted italic">No physical room numbers defined for this room type.</p>
@@ -321,6 +380,7 @@ export function WalkInDialog({ open, onClose, onCreated }) {
                   {availableUnitNumbers.map((num) => {
                     const conflict = getBlockedConflict(num, currentCheckIn, currentCheckOut);
                     const isBlocked = Boolean(conflict);
+                    const isBooked = isRoomBooked(num);
                     const isSelected = selectedRooms.includes(num);
                     const bFrom = conflict?.from || conflict?.blockDate;
                     const bTo = conflict?.to || conflict?.blockDate || bFrom;
@@ -333,6 +393,18 @@ export function WalkInDialog({ open, onClose, onCreated }) {
                           title={`Blocked: ${formatDate(bFrom, "en")} – ${formatDate(bTo, "en")}${conflict.reason ? ` (${conflict.reason})` : ""}`}
                         >
                           Room {num} (BLOCKED)
+                        </span>
+                      );
+                    }
+
+                    if (isBooked) {
+                      return (
+                        <span
+                          key={`walkin-room-${num}`}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg bg-gray-100 text-gray-400 border border-gray-200 cursor-not-allowed select-none line-through"
+                          title={`Room ${num} is already booked for these dates (Confirmed / Checked-in)`}
+                        >
+                          Room {num} (BOOKED)
                         </span>
                       );
                     }
@@ -367,17 +439,24 @@ export function WalkInDialog({ open, onClose, onCreated }) {
             <p className="mt-1 text-xs font-medium text-rose-600">{errors.roomNumber.message}</p>
           )}
 
-          {/* Conflict Warning Banner if any selected room is blocked */}
+          {/* Conflict Warning Banner if any selected room is blocked or booked */}
           {activeConflicts.length > 0 && (
-            <div className="mt-2 rounded-xl border border-rose-300 bg-rose-50 p-3 text-xs text-rose-800 flex items-start gap-2">
-              <ShieldAlert className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" aria-hidden="true" />
-              <div>
-                <p className="font-bold">
-                  Selected Room {activeConflicts.map((c) => c.roomNumber).join(", ")} is BLOCKED for maintenance on these dates!
-                </p>
-                <p className="mt-1 font-semibold text-rose-900">
-                  Please click to unselect the blocked room(s) or change the check-in / check-out dates.
-                </p>
+            <div className="mt-2.5 rounded-xl border border-rose-300 bg-rose-50 p-3 text-xs text-rose-900 shadow-xs">
+              <div className="flex items-start gap-2">
+                <ShieldAlert className="h-4 w-4 shrink-0 text-rose-600 mt-0.5" aria-hidden="true" />
+                <div className="space-y-1">
+                  <p className="font-bold">Room Conflict Warning</p>
+                  {activeConflicts.map((c, i) => (
+                    <p key={i}>
+                      {c.type === "booked"
+                        ? `• Room ${c.roomNumber} is already booked for these dates (Confirmed or Checked-in).`
+                        : `• Room ${c.roomNumber} is blocked for maintenance (${formatDate(c.from || c.blockDate, "en")} – ${formatDate(c.to || c.blockDate, "en")}${c.reason ? `: ${c.reason}` : ""}).`}
+                    </p>
+                  ))}
+                  <p className="text-[11px] text-rose-800 font-medium pt-0.5">
+                    Please click the conflict room number above to deselect it or change dates.
+                  </p>
+                </div>
               </div>
             </div>
           )}

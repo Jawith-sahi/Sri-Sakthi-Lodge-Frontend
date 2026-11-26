@@ -21,6 +21,7 @@ export const BOOKING_TRANSITIONS = {
 
 export const PAYMENT_STATUS_META = {
   unpaid: { label: "Unpaid", tone: "amber" },
+  pending: { label: "Pending verification", tone: "amber" },
   partial: { label: "Advance paid", tone: "blue" },
   paid: { label: "Fully paid", tone: "green" },
   failed: { label: "Failed", tone: "red" },
