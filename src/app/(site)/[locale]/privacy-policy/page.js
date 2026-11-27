@@ -4,8 +4,10 @@ import { Section } from "@/components/common/Section";
 import { Breadcrumbs } from "@/components/common/Breadcrumbs";
 import { TextBlocks } from "@/components/policies/PolicyParts";
 import { Notice } from "@/components/ui/States";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { loadContent } from "@/lib/content";
 import { buildMetadata } from "@/lib/seo/metadata";
+import { breadcrumbJsonLd } from "@/lib/seo/jsonld";
 import { pick } from "@/lib/utils/localize";
 
 export async function generateMetadata({ params }) {
@@ -27,6 +29,13 @@ export default async function PrivacyPolicyPage({ params }) {
 
   return (
     <>
+      <JsonLd
+        data={breadcrumbJsonLd(locale, [
+          { name: tNav("home"), path: "/" },
+          { name: tp("heading"), path: "/policies" },
+          { name: t("heading"), path: "/privacy-policy" },
+        ])}
+      />
       <PageHeader title={t("heading")} />
       <Breadcrumbs items={[{ name: tNav("home"), href: "/" }, { name: tp("heading"), href: "/policies" }, { name: t("heading") }]} />
       <Section>

@@ -18,6 +18,9 @@ import { Footer } from "@/components/layout/Footer";
 import { StickyContactBar } from "@/components/layout/StickyContactBar";
 import { AnnouncementBanner } from "@/components/layout/AnnouncementBanner";
 import { NavigationProgress } from "@/components/common/NavigationProgress";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { webSiteJsonLd, organizationJsonLd } from "@/lib/seo/jsonld";
+import { CANONICAL_ORIGIN } from "@/seo/config/site.config";
 import { LOCALE_LABELS } from "@/constants/locales";
 
 // Only the namespaces used by client components are sent to the browser.
@@ -48,7 +51,7 @@ export async function generateMetadata({ params }) {
   if (!hasLocale(routing.locales, locale)) return {};
   const t = await getTranslations({ locale, namespace: "meta" });
   return {
-    metadataBase: new URL(env.siteUrl),
+    metadataBase: new URL(CANONICAL_ORIGIN),
     title: { default: t("defaultTitle"), template: `%s | ${lodge.name}` },
     description: t("defaultDescription"),
     applicationName: lodge.name,
@@ -56,7 +59,20 @@ export async function generateMetadata({ params }) {
     openGraph: {
       siteName: lodge.name,
       type: "website",
-      images: [{ url: "/og-default.jpg" }],
+      images: [
+        {
+          url: "/og-default.jpg",
+          width: 1200,
+          height: 630,
+          alt: "Sri Sakthi Lodge Kanyakumari",
+          type: "image/jpeg",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      site: "@srisakthilodge",
+      creator: "@srisakthilodge",
     },
     formatDetection: { telephone: false },
   };
@@ -65,7 +81,8 @@ export async function generateMetadata({ params }) {
 export const viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#102B50",
+  viewportFit: "cover",
+  themeColor: "#07172c",
 };
 
 export default async function LocaleLayout({ children, params }) {
@@ -85,11 +102,12 @@ export default async function LocaleLayout({ children, params }) {
   return (
     <html
       lang={LOCALE_LABELS[locale]?.htmlLang || locale}
-      className={`${cormorant.variable} ${manrope.variable} ${notoSansTamil.variable}`}
+      className={`${cormorant.variable} ${manrope.variable} ${notoSansTamil.variable} bg-[#07172c]`}
       suppressHydrationWarning
     >
       <body className="min-h-dvh overflow-x-clip max-w-full bg-[#050b1a]" suppressHydrationWarning>
         <NextIntlClientProvider locale={locale} messages={clientMessages}>
+          <JsonLd data={[webSiteJsonLd(locale), organizationJsonLd()]} />
           <a
             href="#main"
             className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:font-semibold focus:text-primary focus:shadow-lg"

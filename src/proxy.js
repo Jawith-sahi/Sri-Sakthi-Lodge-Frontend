@@ -2,17 +2,56 @@ import { NextResponse } from "next/server";
 import createIntlMiddleware from "next-intl/middleware";
 import { routing } from "@/i18n/routing";
 import { ADMIN_HINT_COOKIE } from "@/constants/auth";
+import { CANONICAL_HOST, CANONICAL_ORIGIN } from "@/seo/config/site.config";
 
 // Next.js 16 "proxy" (formerly middleware).
+//  - Edge URL standardization: canonical apex domain, lowercase paths, trailing slash removal.
+//  - Duplicate content mitigation: permanent 308 redirects.
 //  - Public pages: locale negotiation / prefixing via next-intl.
-//  - /admin/*: UX-only gate (redirect to login when the hint cookie is missing) + noindex header.
-//    The .NET backend is what really enforces authentication and authorisation.
+//  - /admin/*: UX-only gate + strict noindex headers.
 
 const handleIntl = createIntlMiddleware(routing);
 
 export default function proxy(request) {
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
+  const host = request.headers.get("host") || "";
 
+  // 1. Production Canonical Domain Enforcement (308 Permanent Redirect)
+  // Redirects www.srisakthilodge.com and production vercel.app -> srisakthilodge.com
+  if (
+    process.env.NODE_ENV === "production" &&
+    host &&
+    host !== "localhost" &&
+    !host.includes("localhost:") &&
+    (host === `www.${CANONICAL_HOST}` || (host.endsWith(".vercel.app") && !host.includes("-git-")))
+  ) {
+    const canonicalRedirectUrl = `${CANONICAL_ORIGIN}${pathname}${search}`;
+    return NextResponse.redirect(new URL(canonicalRedirectUrl), { status: 308 });
+  }
+
+  // 2. Trailing Slash Normalization: remove trailing slash (except root '/')
+  if (pathname.length > 1 && pathname.endsWith("/")) {
+    const cleanUrl = new URL(request.url);
+    cleanUrl.pathname = pathname.slice(0, -1);
+    return NextResponse.redirect(cleanUrl, { status: 308 });
+  }
+
+  // 3. Uppercase to Lowercase Path Normalization
+  if (/[A-Z]/.test(pathname) && !pathname.startsWith("/api") && !pathname.startsWith("/admin")) {
+    const cleanUrl = new URL(request.url);
+    cleanUrl.pathname = pathname.toLowerCase();
+    return NextResponse.redirect(cleanUrl, { status: 308 });
+  }
+
+  // 4. Duplicate Content Route Redirection: /offers -> /rooms
+  if (pathname.endsWith("/offers") || pathname === "/offers") {
+    const targetPath = pathname.replace(/\/offers$/, "/rooms");
+    const cleanUrl = new URL(request.url);
+    cleanUrl.pathname = targetPath;
+    return NextResponse.redirect(cleanUrl, { status: 308 });
+  }
+
+  // 5. Admin Routes: UX gate + strict robots tag
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {
     const isLogin = pathname === "/admin/login";
     const hasHint = Boolean(request.cookies.get(ADMIN_HINT_COOKIE)?.value);
@@ -32,10 +71,14 @@ export default function proxy(request) {
     return response;
   }
 
-  return handleIntl(request);
+  // 6. Public Pages: next-intl locale negotiation + SEO security headers
+  const response = handleIntl(request);
+  response.headers.set("X-Content-Type-Options", "nosniff");
+  response.headers.set("X-DNS-Prefetch-Control", "on");
+  return response;
 }
 
 export const config = {
-  // Everything except API routes, Next internals and files with an extension (sitemap.xml, robots.txt, images…)
+  // Everything except API routes, Next internals and static files with an extension (sitemap.xml, robots.txt, images…)
   matcher: ["/((?!api|_next|_vercel|.*\\..*).*)"],
 };

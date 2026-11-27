@@ -13,8 +13,8 @@ export async function StickyContactBar() {
     <div
       role="region"
       aria-label={t("quickContact")}
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-[#C6A052]/30 bg-[#07172c]/98 px-3 py-2 shadow-[0_-8px_25px_rgba(3,10,24,0.6)] backdrop-blur-xl md:hidden print:hidden"
-      style={{ paddingBottom: "max(0.6rem, env(safe-area-inset-bottom))" }}
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-[#C6A052]/30 bg-[#07172c] px-3 py-2 shadow-[0_-8px_25px_rgba(3,10,24,0.6)] backdrop-blur-xl md:hidden print:hidden"
+      style={{ paddingBottom: "max(0.6rem, env(safe-area-inset-bottom))", backgroundColor: "#07172c" }}
     >
       <div className="mx-auto flex max-w-lg items-center gap-2">
         {phone ? (

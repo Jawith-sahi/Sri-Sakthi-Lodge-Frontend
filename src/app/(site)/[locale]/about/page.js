@@ -6,8 +6,10 @@ import { AmenitiesGrid } from "@/components/home/AmenitiesGrid";
 import { ContactInfo } from "@/components/contact/ContactInfo";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { LinkButton } from "@/components/ui/Button";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { loadContent } from "@/lib/content";
 import { buildMetadata } from "@/lib/seo/metadata";
+import { breadcrumbJsonLd, lodgingBusinessJsonLd } from "@/lib/seo/jsonld";
 import { pick } from "@/lib/utils/localize";
 import { lodge } from "@/config/lodge";
 
@@ -31,6 +33,12 @@ export default async function AboutPage({ params }) {
 
   return (
     <>
+      <JsonLd
+        data={[
+          breadcrumbJsonLd(locale, [{ name: tNav("home"), path: "/" }, { name: tNav("about"), path: "/about" }]),
+          lodgingBusinessJsonLd({ locale }),
+        ]}
+      />
       <PageHeader title={t("heading")} subtitle={lodge.name} />
       <Breadcrumbs label="Breadcrumb" items={[{ name: tNav("home"), href: "/" }, { name: tNav("about") }]} />
 

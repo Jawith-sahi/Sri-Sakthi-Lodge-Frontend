@@ -6,9 +6,11 @@ import { RetryButton } from "@/components/common/RetryButton";
 import { GalleryExplorer } from "@/components/gallery/GalleryExplorer";
 import { LinkButton } from "@/components/ui/Button";
 import { EmptyState, ErrorState } from "@/components/ui/States";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { getGallery } from "@/lib/api/gallery.api";
 import { settle } from "@/lib/api/client";
 import { buildMetadata } from "@/lib/seo/metadata";
+import { breadcrumbJsonLd, imageGalleryJsonLd } from "@/lib/seo/jsonld";
 
 export async function generateMetadata({ params }) {
   const { locale } = await params;
@@ -25,6 +27,12 @@ export default async function GalleryPage({ params }) {
 
   return (
     <>
+      <JsonLd
+        data={[
+          breadcrumbJsonLd(locale, [{ name: tNav("home"), path: "/" }, { name: tNav("gallery"), path: "/gallery" }]),
+          imageGalleryJsonLd(locale, items),
+        ]}
+      />
       <PageHeader title={t("heading")} />
       <Breadcrumbs items={[{ name: tNav("home"), href: "/" }, { name: tNav("gallery") }]} />
       <Section>

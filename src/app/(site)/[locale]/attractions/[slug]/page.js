@@ -10,7 +10,7 @@ import { getAttraction } from "@/lib/api/attractions.api";
 import { settle } from "@/lib/api/client";
 import { loadAttractions } from "@/lib/content";
 import { getValidMapsUrl } from "@/config/lodge";
-import { breadcrumbJsonLd } from "@/lib/seo/jsonld";
+import { breadcrumbJsonLd, touristAttractionJsonLd } from "@/lib/seo/jsonld";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { pick } from "@/lib/utils/localize";
 
@@ -61,17 +61,20 @@ export default async function AttractionDetailPage({ params }) {
   return (
     <>
       <JsonLd
-        data={breadcrumbJsonLd(locale, [
-          { name: tNav("home"), path: "/" },
-          { name: tNav("attractions"), path: "/attractions" },
-          { name, path: `/attractions/${slug}` },
-        ])}
+        data={[
+          breadcrumbJsonLd(locale, [
+            { name: tNav("home"), path: "/" },
+            { name: tNav("attractions"), path: "/attractions" },
+            { name, path: `/attractions/${slug}` },
+          ]),
+          touristAttractionJsonLd({ locale, attraction: item }),
+        ]}
       />
       <Breadcrumbs items={[{ name: tNav("home"), href: "/" }, { name: tNav("attractions"), href: "/attractions" }, { name }]} />
       <Section className="!pt-6">
         <div className="grid items-start gap-8 lg:grid-cols-2">
           <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-card)] bg-surface">
-            <SmartImage src={item.imageUrl || "/placeholders/attraction.svg"} alt="" fill priority sizes="(min-width: 1024px) 560px, 100vw" className="object-cover" />
+            <SmartImage src={item.imageUrl || "/placeholders/attraction.svg"} alt={name} fill priority sizes="(min-width: 1024px) 560px, 100vw" className="object-cover" />
           </div>
           <div>
             {category ? <p className="text-sm font-semibold uppercase tracking-wide text-accent-700">{category}</p> : null}

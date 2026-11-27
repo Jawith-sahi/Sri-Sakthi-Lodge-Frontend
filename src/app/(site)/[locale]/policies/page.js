@@ -13,7 +13,9 @@ import {
 import { Notice } from "@/components/ui/States";
 import { Link } from "@/i18n/navigation";
 import { POLICY_LINKS } from "@/constants/nav";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { buildMetadata } from "@/lib/seo/metadata";
+import { breadcrumbJsonLd } from "@/lib/seo/jsonld";
 
 export async function generateMetadata({ params }) {
   const { locale } = await params;
@@ -37,6 +39,7 @@ export default async function PoliciesPage({ params }) {
 
   return (
     <>
+      <JsonLd data={breadcrumbJsonLd(locale, [{ name: tNav("home"), path: "/" }, { name: t("heading"), path: "/policies" }])} />
       <PageHeader title={t("heading")} subtitle={t("intro")} />
       <Breadcrumbs items={[{ name: tNav("home"), href: "/" }, { name: t("heading") }]} />
       <Section>

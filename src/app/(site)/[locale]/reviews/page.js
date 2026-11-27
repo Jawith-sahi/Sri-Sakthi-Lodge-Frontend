@@ -6,9 +6,11 @@ import { RetryButton } from "@/components/common/RetryButton";
 import { ReviewCard } from "@/components/reviews/ReviewCard";
 import { ReviewForm } from "@/components/reviews/ReviewForm";
 import { EmptyState, ErrorState } from "@/components/ui/States";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { getApprovedReviews } from "@/lib/api/reviews.api";
 import { settle } from "@/lib/api/client";
 import { buildMetadata } from "@/lib/seo/metadata";
+import { breadcrumbJsonLd, reviewsJsonLd } from "@/lib/seo/jsonld";
 
 export async function generateMetadata({ params }) {
   const { locale } = await params;
@@ -27,6 +29,12 @@ export default async function ReviewsPage({ params, searchParams }) {
 
   return (
     <>
+      <JsonLd
+        data={[
+          breadcrumbJsonLd(locale, [{ name: tNav("home"), path: "/" }, { name: t("heading"), path: "/reviews" }]),
+          reviewsJsonLd(reviews),
+        ]}
+      />
       <PageHeader title={t("heading")} />
       <Breadcrumbs items={[{ name: tNav("home"), href: "/" }, { name: t("heading") }]} />
       <Section>
