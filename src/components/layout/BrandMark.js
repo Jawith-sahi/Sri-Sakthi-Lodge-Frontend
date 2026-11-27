@@ -17,20 +17,20 @@ export function BrandMark({ light = false, className, priority = false }) {
       )}
       aria-label={`${lodge.name} – home`}
     >
-      <div className="relative shrink-0 flex items-center justify-center h-10 w-10 sm:h-11 sm:w-11">
+      <div className="relative shrink-0 flex items-center justify-center h-9 w-9 sm:h-11 sm:w-11">
         <Image
           src="/logo-small.png"
           alt={lodge.name}
           width={44}
           height={44}
           priority={priority}
-          className="h-10 w-10 sm:h-11 sm:w-11 shrink-0 object-contain drop-shadow-md"
+          className="h-9 w-9 sm:h-11 sm:w-11 shrink-0 object-contain drop-shadow-md"
         />
       </div>
       <div className="flex flex-col leading-tight shrink-0">
         <span
           className={cn(
-            "font-serif text-base sm:text-lg xl:text-xl font-bold tracking-tight transition-colors whitespace-nowrap leading-none",
+            "font-serif text-sm sm:text-lg xl:text-xl font-bold tracking-tight transition-colors whitespace-nowrap leading-none",
             light ? "text-white" : "text-white"
           )}
         >

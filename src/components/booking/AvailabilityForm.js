@@ -92,40 +92,43 @@ export function AvailabilityForm({
         onSubmit={handleSubmit(onSubmit)}
         noValidate
         className={cn(
-          "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end bg-white p-4 sm:p-5 rounded-2xl shadow-[0_16px_40px_rgba(16,43,80,0.18)] border border-[#C6A052]/30",
+          "grid grid-cols-1 lg:grid-cols-12 gap-2.5 sm:gap-3 items-end bg-white dark:bg-[#0E2442] p-3.5 sm:p-5 rounded-2xl shadow-[0_16px_40px_rgba(16,43,80,0.18)] border border-[#C6A052]/30",
           className
         )}
         aria-label={t("title")}
       >
-        <div className="sm:col-span-2 lg:col-span-5">
+        <div className="w-full lg:col-span-5">
           <DateRangeFields
             register={register}
             watch={watch}
             setValue={setValue}
             errors={errors}
             minFrom={today}
+            className="grid grid-cols-2 gap-2 sm:gap-3"
             labels={{ from: t("checkIn"), to: t("checkOut") }}
           />
         </div>
-        <div className="lg:col-span-2">
-          <Select name="adults" label={t("adults")} error={errors.adults?.message} {...register("adults")}>
-            {range(1, lodge.limits.maxAdults).map((n) => (
-              <option key={n} value={n}>
-                {n} {n === 1 ? "Adult" : "Adults"}
-              </option>
-            ))}
-          </Select>
+        <div className="grid grid-cols-2 gap-2 sm:gap-3 w-full lg:contents">
+          <div className="lg:col-span-2">
+            <Select name="adults" label={t("adults")} error={errors.adults?.message} {...register("adults")}>
+              {range(1, lodge.limits.maxAdults).map((n) => (
+                <option key={n} value={n}>
+                  {n} {n === 1 ? "Adult" : "Adults"}
+                </option>
+              ))}
+            </Select>
+          </div>
+          <div className="lg:col-span-2">
+            <Select name="children" label={t("children")} error={errors.children?.message} {...register("children")}>
+              {range(0, lodge.limits.maxChildren).map((n) => (
+                <option key={n} value={n}>
+                  {n} {n === 1 ? "Child" : "Children"}
+                </option>
+              ))}
+            </Select>
+          </div>
         </div>
-        <div className="lg:col-span-2">
-          <Select name="children" label={t("children")} error={errors.children?.message} {...register("children")}>
-            {range(0, lodge.limits.maxChildren).map((n) => (
-              <option key={n} value={n}>
-                {n} {n === 1 ? "Child" : "Children"}
-              </option>
-            ))}
-          </Select>
-        </div>
-        <div className="sm:col-span-2 lg:col-span-3 flex flex-col justify-end">
+        <div className="w-full lg:col-span-3 flex flex-col justify-end pt-1 lg:pt-0">
           <Button
             type="submit"
             variant="accent"
@@ -159,6 +162,7 @@ export function AvailabilityForm({
         setValue={setValue}
         errors={errors}
         minFrom={today}
+        className="grid grid-cols-2 gap-2 sm:gap-4"
         labels={{ from: t("checkIn"), to: t("checkOut") }}
       />
       <div className={cn("grid gap-4", compact ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-3")}>

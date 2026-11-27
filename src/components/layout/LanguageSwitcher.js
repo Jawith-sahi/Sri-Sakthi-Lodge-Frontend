@@ -24,7 +24,8 @@ export function LanguageSwitcher({ className }) {
       role="group"
       aria-label={t("language")}
       className={cn(
-        "inline-flex h-8.5 xl:h-9.5 items-center rounded-full border border-[#C6A052]/50 bg-[#0B1E38]/90 p-0.5 shadow-[0_2px_10px_rgba(0,0,0,0.3)] backdrop-blur-md select-none transition-all duration-300 shrink-0",
+        "h-8.5 xl:h-9.5 items-center rounded-full border border-[#C6A052]/50 bg-[#0B1E38]/90 p-0.5 shadow-[0_2px_10px_rgba(0,0,0,0.3)] backdrop-blur-md select-none transition-all duration-300 shrink-0",
+        className?.includes("hidden") ? "" : "inline-flex",
         className
       )}
     >

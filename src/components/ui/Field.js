@@ -1,10 +1,10 @@
-﻿"use client";
+"use client";
 
 import { cn } from "@/lib/utils/cn";
 import { FieldError } from "@/components/ui/FieldError";
 
 const CONTROL =
-  "block w-full rounded-xl border bg-white dark:bg-[#101C30] px-3.5 min-h-11 text-base text-ink placeholder:text-muted/70 " +
+  "block w-full rounded-xl border bg-white dark:bg-[#101C30] px-3.5 min-h-11 text-base text-[#102B50] dark:text-white placeholder:text-muted/70 " +
   "transition-colors focus:border-[#C6A052] focus:outline-none focus:ring-2 focus:ring-[#C6A052]/20 " +
   "disabled:bg-surface disabled:text-muted";
 
