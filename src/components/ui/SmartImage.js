@@ -21,13 +21,14 @@ function hostAllowed(src) {
 export function SmartImage({ src, alt = "", priority = false, sizes, ...props }) {
   let source = src || "/placeholders/room.svg";
   
-  // If the path is a backend upload, ensure it targets the API base URL
-  if (typeof source === "string" && source.startsWith("/uploads/") && env.apiBaseUrl) {
-    source = `${env.apiBaseUrl}${source}`;
+  // Normalize backend /uploads/ paths to relative /uploads/ so Vercel CDN serves bundled photos directly with 0 latency
+  if (typeof source === "string" && source.includes("/uploads/")) {
+    const uploadIdx = source.indexOf("/uploads/");
+    source = source.substring(uploadIdx);
   }
 
   const isAbsolute = typeof source === "string" && /^https?:\/\//i.test(source);
-  const isUpload = typeof source === "string" && source.includes("/uploads/");
+  const isUpload = typeof source === "string" && source.startsWith("/uploads/");
 
   const unoptimized =
     source.endsWith(".svg") ||
