@@ -1,6 +1,5 @@
 import { getTranslations } from "next-intl/server";
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
-import { LinkButton } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/States";
 import { getAddressLine, getDirectionsUrl, getPublicPhones, getValidMapsUrl, getWhatsAppDisplay, getWhatsAppUrl, lodge } from "@/config/lodge";
 
@@ -73,26 +72,51 @@ export async function ContactInfo({ compact = false }) {
         </div>
       ) : null}
 
-      <div className="flex flex-wrap gap-3">
+      {/* Luxury Quick Action Buttons */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
         {phones.map((p) => (
-          <LinkButton key={p.digits} external href={`tel:${p.tel}`} variant={p.primary ? "primary" : "outline"}>
-            <Phone className="h-4 w-4" aria-hidden="true" /> {t("callPerson", { name: p.name })}
-          </LinkButton>
+          <a
+            key={p.digits}
+            href={`tel:${p.tel}`}
+            className="group relative flex items-center justify-center gap-2.5 rounded-xl border border-[#C6A052]/40 bg-gradient-to-r from-[#102B50] via-[#163863] to-[#102B50] px-4 py-3 text-xs sm:text-sm font-bold uppercase tracking-wider text-[#F3DE9E] shadow-[0_2px_10px_rgba(16,43,80,0.25)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#C6A052] hover:shadow-[0_4px_16px_rgba(198,160,82,0.35)] active:translate-y-0 active:scale-[0.98]"
+          >
+            <Phone className="h-4 w-4 text-[#E4C987] shrink-0 transition-transform duration-200 group-hover:scale-110" aria-hidden="true" />
+            <span className="truncate">{t("callPerson", { name: p.name })}</span>
+          </a>
         ))}
+
         {whatsappUrl ? (
-          <LinkButton external href={whatsappUrl} variant="outline">
-            <MessageCircle className="h-4 w-4" aria-hidden="true" /> {t("whatsappUs")}
-          </LinkButton>
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group relative flex items-center justify-center gap-2.5 rounded-xl border border-emerald-500/50 bg-gradient-to-r from-[#063022] via-[#09412f] to-[#063022] px-4 py-3 text-xs sm:text-sm font-bold uppercase tracking-wider text-emerald-200 shadow-[0_2px_10px_rgba(6,48,34,0.25)] transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-400 hover:text-white hover:shadow-[0_4px_16px_rgba(52,211,153,0.35)] active:translate-y-0 active:scale-[0.98]"
+          >
+            <MessageCircle className="h-4 w-4 text-emerald-400 shrink-0 transition-transform duration-200 group-hover:scale-110" aria-hidden="true" />
+            <span className="truncate">{t("whatsappUs")}</span>
+          </a>
         ) : null}
+
         {lodge.email ? (
-          <LinkButton external href={`mailto:${lodge.email}`} variant="outline">
-            <Mail className="h-4 w-4" aria-hidden="true" /> {t("emailUs")}
-          </LinkButton>
+          <a
+            href={`mailto:${lodge.email}`}
+            className="group relative flex items-center justify-center gap-2.5 rounded-xl border border-[#C6A052]/40 bg-gradient-to-r from-[#102B50] via-[#163863] to-[#102B50] px-4 py-3 text-xs sm:text-sm font-bold uppercase tracking-wider text-[#F3DE9E] shadow-[0_2px_10px_rgba(16,43,80,0.25)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#C6A052] hover:text-white hover:shadow-[0_4px_16px_rgba(198,160,82,0.35)] active:translate-y-0 active:scale-[0.98]"
+          >
+            <Mail className="h-4 w-4 text-[#E4C987] shrink-0 transition-transform duration-200 group-hover:scale-110" aria-hidden="true" />
+            <span className="truncate">{t("emailUs")}</span>
+          </a>
         ) : null}
+
         {directionsUrl ? (
-          <LinkButton external href={directionsUrl} variant="outline">
-            <MapPin className="h-4 w-4" aria-hidden="true" /> {t("directions")}
-          </LinkButton>
+          <a
+            href={directionsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group relative flex items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-[#C6A052] via-[#F3DE9E] to-[#C6A052] px-4 py-3 text-xs sm:text-sm font-black uppercase tracking-wider text-[#102B50] shadow-[0_4px_14px_rgba(198,160,82,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_6px_20px_rgba(198,160,82,0.55)] active:translate-y-0 active:scale-[0.98] sm:col-span-2"
+          >
+            <MapPin className="h-4 w-4 text-[#102B50] shrink-0 transition-transform duration-200 group-hover:scale-110" aria-hidden="true" />
+            <span className="truncate">{t("directions")}</span>
+          </a>
         ) : null}
       </div>
 

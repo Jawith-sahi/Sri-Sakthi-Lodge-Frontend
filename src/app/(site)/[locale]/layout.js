@@ -88,7 +88,7 @@ export default async function LocaleLayout({ children, params }) {
       className={`${cormorant.variable} ${manrope.variable} ${notoSansTamil.variable}`}
       suppressHydrationWarning
     >
-      <body className="min-h-dvh pb-20 md:pb-0 overflow-x-clip max-w-full" suppressHydrationWarning>
+      <body className="min-h-dvh overflow-x-clip max-w-full bg-[#050b1a]" suppressHydrationWarning>
         <NextIntlClientProvider locale={locale} messages={clientMessages}>
           <a
             href="#main"

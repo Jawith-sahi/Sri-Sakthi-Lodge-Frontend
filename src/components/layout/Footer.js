@@ -151,7 +151,7 @@ export async function Footer() {
           </ul>
         </div>
       </div>
-      <div className="border-t border-accent-400/15 bg-black/40">
+      <div className="border-t border-accent-400/15 bg-black/40 pb-24 md:pb-0">
         <div className="container-page py-6 text-center text-xs text-primary-300/70 font-light">
           {t("copyright", { year: new Date().getFullYear() })} · Designed with coastal elegance.
         </div>

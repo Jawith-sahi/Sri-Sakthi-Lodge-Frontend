@@ -15,7 +15,7 @@ export async function Hero({ imageUrl }) {
       {/* Background Image with Ken-Burns feel & Vignette */}
       <SmartImage
         src={imageUrl || "/images/hero.jpg"}
-        alt="Sri Shakthi Lodge Luxury Suite"
+        alt="Sri Sakthi Lodge Luxury Suite"
         fill
         priority
         sizes="100vw"
@@ -32,7 +32,7 @@ export async function Hero({ imageUrl }) {
         {/* Left-Aligned Headline Matching Reference Image 1 */}
         <div className="max-w-xl text-left">
           <div className="flex items-center gap-2 pl-3 border-l-2 border-[#C6A052] text-xs font-bold uppercase tracking-widest text-[#E4C987]">
-            <span>WELCOME TO SRI SHAKTHI LODGE</span>
+            <span>WELCOME TO SRI SAKTHI LODGE</span>
           </div>
 
           <h1

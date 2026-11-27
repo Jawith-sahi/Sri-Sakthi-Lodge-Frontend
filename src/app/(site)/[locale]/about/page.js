@@ -51,7 +51,7 @@ export default async function AboutPage({ params }) {
           <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-surface border border-[#C6A052]/20 shadow-md">
             <SmartImage
               src={content.aboutImageUrl || "/images/about.jpg"}
-              alt="Sri Shakthi Lodge Reception & Ambience"
+              alt="Sri Sakthi Lodge Reception & Ambience"
               fill
               priority
               sizes="(min-width: 1024px) 480px, 100vw"
