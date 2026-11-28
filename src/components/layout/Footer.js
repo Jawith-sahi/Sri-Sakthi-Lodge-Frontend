@@ -1,5 +1,5 @@
 import { getTranslations, getLocale } from "next-intl/server";
-import { Mail, MapPin, MessageCircle, Phone, Sparkles } from "lucide-react";
+import { Lock, Mail, MapPin, MessageCircle, Phone, Sparkles } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { BrandMark } from "@/components/layout/BrandMark";
 import { POLICY_LINKS, PUBLIC_NAV } from "@/constants/nav";
@@ -8,6 +8,15 @@ import { settle } from "@/lib/api/client";
 import { getRooms } from "@/lib/api/rooms.api";
 import { getAttractions } from "@/lib/api/attractions.api";
 import { pick } from "@/lib/utils/localize";
+
+const FALLBACK_ROOMS = [
+  { slug: "single-bed", name: { en: "Single Bed", ta: "ஒற்றை படுக்கை" } },
+  { slug: "double-bed", name: { en: "Double Bed", ta: "இரட்டை படுக்கை" } },
+  { slug: "standard-ac", name: { en: "Standard A/C", ta: "ஸ்டாண்டர்டு ஏசி" } },
+  { slug: "three-bed-room", name: { en: "Three Bed Room", ta: "மூன்று படுக்கை அறை" } },
+  { slug: "five-bed-room", name: { en: "Five Bed Room", ta: "ஐந்து படுக்கை அறை" } },
+  { slug: "ac-suite-room", name: { en: "A/C Suite Room", ta: "ஏசி சூட் அறை" } },
+];
 
 export async function Footer() {
   const locale = await getLocale();
@@ -22,8 +31,9 @@ export async function Footer() {
   const whatsappDisplay = getWhatsAppDisplay();
   const directionsUrl = getDirectionsUrl();
 
-  const roomsList = (liveRooms || []).filter((r) => r.isActive !== false && !r.isDeleted).slice(0, 5);
-  const attractionsList = (liveAttractions || []).filter((a) => a.isPublished !== false).slice(0, 3);
+  const validLiveRooms = (liveRooms || []).filter((r) => r.isActive !== false && !r.isDeleted);
+  const roomsList = validLiveRooms.length > 0 ? validLiveRooms.slice(0, 10) : FALLBACK_ROOMS;
+  const attractionsList = (liveAttractions || []).filter((a) => a.isPublished !== false).slice(0, 4);
 
   const linkClass = "text-primary-200/80 hover:text-accent-300 transition-colors font-light text-sm";
 
@@ -40,9 +50,9 @@ export async function Footer() {
             <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent-400" aria-hidden="true" />
             <span>{getAddressLine()}</span>
           </p>
-          <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-accent-400/30 bg-primary-900/40 px-3.5 py-1 text-xs text-accent-300">
-            <Sparkles className="h-3 w-3 text-accent-400" />
-            <span>Kanyakumari District Hospitality</span>
+          <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-accent-400/30 bg-primary-900/40 px-3.5 py-1 text-xs text-accent-300 shadow-xs">
+            <Sparkles className="h-3 w-3 text-accent-400 shrink-0" />
+            <span>{t("hospitalityBadge")}</span>
           </div>
         </div>
 
@@ -61,9 +71,13 @@ export async function Footer() {
                 {tNav("findBooking")}
               </Link>
             </li>
-            <li>
-              <Link href="/admin/login" className="text-primary-300/50 hover:text-accent-300 transition-colors font-light text-xs">
-                {tNav("staffPortal")}
+            <li className="pt-1.5">
+              <Link
+                href="/admin/login"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#C6A052]/45 bg-[#102B50]/90 px-2.5 py-1 text-xs font-semibold text-[#F3DE9E] shadow-xs transition-all duration-200 hover:border-[#C6A052] hover:bg-[#163863] hover:text-white hover:shadow-[0_2px_10px_rgba(198,160,82,0.35)]"
+              >
+                <Lock className="h-3 w-3 text-[#E4C987] shrink-0" aria-hidden="true" />
+                <span>{tNav("staffPortal")}</span>
               </Link>
             </li>
           </ul>
