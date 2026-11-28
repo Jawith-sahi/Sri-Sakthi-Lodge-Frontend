@@ -54,6 +54,14 @@ export default function proxy(request) {
     return NextResponse.redirect(cleanUrl, { status: 308 });
   }
 
+  // 4b. Strip accidental locale prefix from admin routes (e.g. /en/admin/login -> /admin/login)
+  const localizedAdminMatch = pathname.match(/^\/(en|ta)(\/admin(?:\/.*)?)$/i);
+  if (localizedAdminMatch) {
+    const cleanUrl = new URL(request.url);
+    cleanUrl.pathname = localizedAdminMatch[2];
+    return NextResponse.redirect(cleanUrl, { status: 308 });
+  }
+
   // 5. Admin Routes: UX gate + strict robots tag
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {
     const isLogin = pathname === "/admin/login";

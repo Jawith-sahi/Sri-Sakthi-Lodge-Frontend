@@ -18,6 +18,7 @@ export function AttractionCard({ attraction }) {
       <div className="relative aspect-[16/10] overflow-hidden bg-primary-950">
         <SmartImage
           src={attraction.imageUrl || "/placeholders/attraction.svg"}
+          fallbackSrc="/placeholders/attraction.svg"
           alt=""
           fill
           sizes="(min-width: 1024px) 352px, (min-width: 640px) 45vw, 100vw"

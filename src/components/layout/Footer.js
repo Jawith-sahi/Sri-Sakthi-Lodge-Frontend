@@ -72,13 +72,13 @@ export async function Footer() {
               </Link>
             </li>
             <li className="pt-1.5">
-              <Link
+              <a
                 href="/admin/login"
                 className="inline-flex items-center gap-1.5 rounded-lg border border-[#C6A052]/45 bg-[#102B50]/90 px-2.5 py-1 text-xs font-semibold text-[#F3DE9E] shadow-xs transition-all duration-200 hover:border-[#C6A052] hover:bg-[#163863] hover:text-white hover:shadow-[0_2px_10px_rgba(198,160,82,0.35)]"
               >
                 <Lock className="h-3 w-3 text-[#E4C987] shrink-0" aria-hidden="true" />
                 <span>{tNav("staffPortal")}</span>
-              </Link>
+              </a>
             </li>
           </ul>
         </nav>
