@@ -17,13 +17,16 @@ export default function proxy(request) {
   const host = request.headers.get("host") || "";
 
   // 1. Production Canonical Domain Enforcement (308 Permanent Redirect)
-  // Redirects www.srisakthilodge.com and production vercel.app -> srisakthilodge.com
+  // Only redirect if custom domain is in use and user requested www
   if (
     process.env.NODE_ENV === "production" &&
     host &&
     host !== "localhost" &&
     !host.includes("localhost:") &&
-    (host === `www.${CANONICAL_HOST}` || (host.endsWith(".vercel.app") && !host.includes("-git-")))
+    !host.endsWith(".vercel.app") &&
+    CANONICAL_HOST &&
+    !CANONICAL_HOST.endsWith(".vercel.app") &&
+    host === `www.${CANONICAL_HOST}`
   ) {
     const canonicalRedirectUrl = `${CANONICAL_ORIGIN}${pathname}${search}`;
     return NextResponse.redirect(new URL(canonicalRedirectUrl), { status: 308 });

@@ -1,15 +1,21 @@
 /**
  * Centralized Site-wide SEO Configuration
- * Production domain: https://srisakthilodge.com
+ * Dynamic domain: respects NEXT_PUBLIC_SITE_URL (defaults to active vercel.app domain)
  */
 
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL && !process.env.NEXT_PUBLIC_SITE_URL.includes("localhost")
     ? process.env.NEXT_PUBLIC_SITE_URL.replace(/\/+$/, "")
-    : "https://srisakthilodge.com";
+    : "https://sri-sakthi-lodge-frontend.vercel.app";
 
-export const CANONICAL_HOST = "srisakthilodge.com";
-export const CANONICAL_ORIGIN = "https://srisakthilodge.com";
+export const CANONICAL_ORIGIN = SITE_URL;
+export const CANONICAL_HOST = (() => {
+  try {
+    return new URL(SITE_URL).host;
+  } catch {
+    return "sri-sakthi-lodge-frontend.vercel.app";
+  }
+})();
 
 export const SUPPORTED_LOCALES = ["en", "ta"];
 export const DEFAULT_LOCALE = "en";
