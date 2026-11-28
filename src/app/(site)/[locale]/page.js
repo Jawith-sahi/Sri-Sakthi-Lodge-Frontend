@@ -131,7 +131,7 @@ export default async function HomePage({ params }) {
       {/* Amenities */}
       <Section labelledBy="amenities-title">
         <SectionHeading id="amenities-title" title={t("amenitiesTitle")} />
-        <AmenitiesGrid cmsAmenities={content.amenities} />
+        <AmenitiesGrid cmsAmenities={content.amenities} cmsFacilities={content.facilities} />
       </Section>
 
       {/* Gallery preview */}

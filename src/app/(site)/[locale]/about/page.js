@@ -71,7 +71,7 @@ export default async function AboutPage({ params }) {
 
       <Section tone="muted">
         <h2 className="mb-8 text-2xl font-bold text-primary-900">{tHome("amenitiesTitle")}</h2>
-        <AmenitiesGrid cmsAmenities={content.amenities} />
+        <AmenitiesGrid cmsAmenities={content.amenities} cmsFacilities={content.facilities} />
       </Section>
 
       <Section>
