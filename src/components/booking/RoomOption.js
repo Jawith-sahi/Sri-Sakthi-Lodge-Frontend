@@ -115,6 +115,11 @@ export function RoomOption({ option, nights, onSelect, highlighted, initialRooms
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="font-serif text-xl font-bold text-primary-950">{name}</h3>
               <StatusBadge tone={option.isAc ? "blue" : "gray"}>{option.isAc ? tc("ac") : tc("nonAc")}</StatusBadge>
+              {highlighted ? (
+                <span className="inline-flex items-center gap-1 rounded-full bg-accent-100 text-accent-900 text-[11px] font-bold px-2.5 py-0.5 border border-accent-300 shadow-xs">
+                  ★ {locale === "ta" ? "தேர்ந்தெடுக்கப்பட்ட அறை" : "Selected Room"}
+                </span>
+              ) : null}
             </div>
             {option.maxOccupancy ? (
               <p className="inline-flex items-center gap-1.5 text-xs text-muted font-medium">
@@ -161,16 +166,16 @@ export function RoomOption({ option, nights, onSelect, highlighted, initialRooms
                   <p className="text-sm font-medium text-accent-700">{tc("contactForRates")}</p>
                 )}
 
-                <Button
-                  variant="accent"
-                  className={`mt-3.5 w-full sm:w-auto font-semibold shadow-gold-sm px-6 disabled:opacity-50 disabled:cursor-not-allowed ${
-                    allRoomNumbers.length > 0 ? "hidden sm:inline-flex" : ""
-                  }`}
-                  disabled={count === 0}
-                  onClick={handleSelect}
-                >
-                  {t("select")}
-                </Button>
+                {allRoomNumbers.length === 0 ? (
+                  <Button
+                    variant="accent"
+                    className="mt-3.5 w-full sm:w-auto font-semibold shadow-gold-sm px-6 disabled:opacity-50 disabled:cursor-not-allowed"
+                    disabled={count === 0}
+                    onClick={handleSelect}
+                  >
+                    {t("select")}
+                  </Button>
+                ) : null}
               </>
             )}
           </div>
@@ -252,11 +257,11 @@ export function RoomOption({ option, nights, onSelect, highlighted, initialRooms
             })}
           </div>
 
-          {/* Mobile-only "Select this room" button below the room numbers */}
-          <div className="mt-4 pt-3 border-t border-line/60 sm:hidden">
+          {/* Single "Select this room" button placed directly below the room numbers */}
+          <div className="mt-4 pt-3 border-t border-line/60 flex flex-col sm:flex-row sm:items-center sm:justify-end">
             <Button
               variant="accent"
-              className="w-full font-semibold shadow-gold-sm py-3 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full sm:w-auto font-semibold shadow-gold-sm py-2.5 px-8 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
               disabled={count === 0}
               onClick={handleSelect}
             >

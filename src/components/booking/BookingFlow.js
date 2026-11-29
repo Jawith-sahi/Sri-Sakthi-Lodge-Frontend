@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { MessageCircle, Phone } from "lucide-react";
+import { AlertCircle, CheckCircle2, MessageCircle, Phone } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { AvailabilityForm } from "@/components/booking/AvailabilityForm";
 import { GuestForm } from "@/components/booking/GuestForm";
@@ -21,15 +21,29 @@ import { createBooking } from "@/lib/api/bookings.api";
 import { submitUpiPayment } from "@/lib/api/payments.api";
 import { getErrorMessage } from "@/lib/api/errors";
 import { searchSchema } from "@/lib/schemas";
-import { formatDate } from "@/lib/utils/format";
+import { addDaysISO, formatDate, todayIST } from "@/lib/utils/format";
+import { pick } from "@/lib/utils/localize";
 import { newIdempotencyKey } from "@/lib/utils/idempotency";
 
 const SEARCH_KEYS = ["checkIn", "checkOut", "adults", "children", "rooms", "category"];
 
 function readSearch(params) {
   const raw = Object.fromEntries(SEARCH_KEYS.map((k) => [k, params.get(k) ?? undefined]));
-  if (!raw.checkIn || !raw.checkOut) return null;
+  const room = params.get("room");
+  let checkIn = raw.checkIn;
+  let checkOut = raw.checkOut;
+
+  // When user clicks "Book Now" on a specific room, default to today IST & tomorrow if dates not yet set
+  if ((!checkIn || !checkOut) && room) {
+    const today = todayIST();
+    checkIn = today;
+    checkOut = addDaysISO(today, 1);
+  }
+
+  if (!checkIn || !checkOut) return null;
   const parsed = searchSchema.safeParse({
+    checkIn,
+    checkOut,
     adults: 2,
     children: 0,
     rooms: 1,
@@ -71,6 +85,15 @@ export function BookingFlow() {
   const idempotencyKey = useRef(newIdempotencyKey());
   const headingRef = useRef(null);
 
+  // Sync search and step if query params change
+  useEffect(() => {
+    const s = readSearch(params);
+    if (s) {
+      setSearch(s);
+      setStep("availability");
+    }
+  }, [params]);
+
   // Live availability: never cached, cancelled when the search changes.
   useEffect(() => {
     if (!search || !isApiConfigured) {
@@ -96,10 +119,31 @@ export function BookingFlow() {
     headingRef.current?.focus();
   }, [step]);
 
-  const options = useMemo(() => {
+  // Prioritize relevant room requested via "Book Now" CTA
+  const { relevantOption, isRelevantAvailable, otherAvailableOptions, allAvailableOptions } = useMemo(() => {
     const list = availability?.results || [];
-    if (!preferredRoom) return list;
-    return [...list].sort((a, b) => Number(b.slug === preferredRoom) - Number(a.slug === preferredRoom));
+
+    const rel = preferredRoom
+      ? list.find((o) => o.slug === preferredRoom || String(o.roomId) === preferredRoom)
+      : null;
+
+    const relAvail = rel ? Number(rel.availableCount ?? rel.availableUnits ?? 0) > 0 : false;
+
+    // Only other rooms that have availability > 0
+    const others = list.filter((o) => {
+      const isRel = rel && (o.slug === rel.slug || o.roomId === rel.roomId);
+      const isAvail = Number(o.availableCount ?? o.availableUnits ?? 0) > 0;
+      return !isRel && isAvail;
+    });
+
+    const allAvail = list.filter((o) => Number(o.availableCount ?? o.availableUnits ?? 0) > 0);
+
+    return {
+      relevantOption: rel,
+      isRelevantAvailable: relAvail,
+      otherAvailableOptions: others,
+      allAvailableOptions: allAvail,
+    };
   }, [availability, preferredRoom]);
 
   const nights = availability?.nights || 0;
@@ -110,6 +154,7 @@ export function BookingFlow() {
     const query = new URLSearchParams(
       Object.fromEntries(Object.entries(values).filter(([, v]) => v !== "" && v !== undefined).map(([k, v]) => [k, String(v)]))
     );
+    if (preferredRoom) query.set("room", preferredRoom);
     window.history.replaceState(null, "", `?${query.toString()}`);
     setSearch(values);
     setSelected(null);
@@ -365,7 +410,96 @@ export function BookingFlow() {
                 </Button>
               }
             />
-          ) : options.length === 0 || options.every((o) => !(Number(o.availableCount) > 0)) ? (
+          ) : preferredRoom && relevantOption ? (
+            <div className="space-y-6">
+              {isRelevantAvailable ? (
+                /* Relevant room availability TOP FIRST */
+                <div>
+                  <div className="mb-2.5 flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-100 dark:bg-accent-950/60 text-accent-900 dark:text-accent-300 text-xs font-bold px-3 py-1 border border-accent-300 shadow-xs">
+                      <CheckCircle2 className="h-3.5 w-3.5 text-accent-600" />
+                      {locale === "ta" ? "தேர்ந்தெடுக்கப்பட்ட அறை கிடைப்பு" : "Selected Room Availability"}
+                    </span>
+                  </div>
+                  <RoomOption
+                    key={relevantOption.roomId}
+                    option={relevantOption}
+                    nights={nights}
+                    initialRoomsCount={search.rooms || 1}
+                    onSelect={selectRoom}
+                    highlighted={true}
+                  />
+                </div>
+              ) : (
+                /* Sold out notice for requested room TOP FIRST */
+                <div className="rounded-2xl border-2 border-amber-300 bg-amber-50/90 dark:bg-amber-950/30 p-5 shadow-sm text-center sm:text-left flex flex-col sm:flex-row items-center sm:items-start gap-4">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300">
+                    <AlertCircle className="h-6 w-6" />
+                  </div>
+                  <div className="flex-1">
+                    <h4 className="font-serif text-lg font-bold text-amber-950 dark:text-amber-200">
+                      {locale === "ta"
+                        ? `${pick(relevantOption?.name, "ta") || relevantOption?.roomType || "தேர்ந்தெடுக்கப்பட்ட அறை"} - இந்த தேதிகளில் அறைகள் கிடைக்கவில்லை`
+                        : `No rooms available in ${pick(relevantOption?.name, "en") || relevantOption?.roomType || "the selected room type"} for these dates`}
+                    </h4>
+                    <p className="mt-1 text-sm text-amber-900/80 dark:text-amber-300/80">
+                      {locale === "ta"
+                        ? "கீழே உள்ள பிற கிடைக்கும் அறைகளை தேர்ந்தெடுக்கவும் அல்லது உங்கள் தேதிகளை மாற்றவும்."
+                        : "Please choose from the other available room types below, or change your travel dates above."}
+                    </p>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="shrink-0 border-amber-400 text-amber-900 hover:bg-amber-100 dark:text-amber-200"
+                    onClick={() => setStep("search")}
+                  >
+                    {t("availability.changeSearch")}
+                  </Button>
+                </div>
+              )}
+
+              {/* Below: ONLY other available rooms have to show */}
+              {otherAvailableOptions.length > 0 ? (
+                <div>
+                  <div className="flex items-center gap-3 pt-3 pb-3">
+                    <div className="h-px flex-1 bg-line/80" />
+                    <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-primary-900 dark:text-white px-2">
+                      {locale === "ta" ? "பிற கிடைக்கும் அறைகள்" : "Other Available Rooms"}
+                    </h4>
+                    <div className="h-px flex-1 bg-line/80" />
+                  </div>
+                  <ul className="space-y-4">
+                    {otherAvailableOptions.map((option) => (
+                      <RoomOption
+                        key={option.roomId}
+                        option={option}
+                        nights={nights}
+                        initialRoomsCount={search.rooms || 1}
+                        onSelect={selectRoom}
+                        highlighted={false}
+                      />
+                    ))}
+                  </ul>
+                </div>
+              ) : !isRelevantAvailable ? (
+                <EmptyState
+                  title={t("availability.none")}
+                  body={t("availability.noneHint")}
+                  action={
+                    <>
+                      <Button variant="outline" onClick={() => setStep("search")}>
+                        {t("availability.changeSearch")}
+                      </Button>
+                      <LinkButton href="/contact">{tAll("nav.contact")}</LinkButton>
+                    </>
+                  }
+                />
+              ) : null}
+
+              <p className="mt-4 text-sm text-muted">{t("availability.taxesNote")}</p>
+            </div>
+          ) : allAvailableOptions.length === 0 ? (
             <EmptyState
               title={t("availability.none")}
               body={t("availability.noneHint")}
@@ -381,14 +515,14 @@ export function BookingFlow() {
           ) : (
             <>
               <ul className="space-y-4">
-                {options.map((option) => (
+                {allAvailableOptions.map((option) => (
                   <RoomOption
                     key={option.roomId}
                     option={option}
                     nights={nights}
                     initialRoomsCount={search.rooms || 1}
                     onSelect={selectRoom}
-                    highlighted={Boolean(preferredRoom) && option.slug === preferredRoom}
+                    highlighted={false}
                   />
                 ))}
               </ul>

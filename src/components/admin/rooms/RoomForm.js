@@ -277,6 +277,7 @@ export function RoomForm({ room }) {
 
   // All allocated room numbers across other rooms in the hotel to prevent duplicate assignment
   const [allocatedRoomsMap, setAllocatedRoomsMap] = useState({});
+  const [existingRoomsList, setExistingRoomsList] = useState([]);
   const [loadingAllocatedRooms, setLoadingAllocatedRooms] = useState(true);
 
   const {
@@ -321,7 +322,10 @@ export function RoomForm({ room }) {
             }
           }
         }
-        if (active) setAllocatedRoomsMap(map);
+        if (active) {
+          setAllocatedRoomsMap(map);
+          setExistingRoomsList(list);
+        }
       } catch (err) {
         console.error("Failed to load allocated room numbers:", err);
       } finally {
@@ -526,7 +530,16 @@ export function RoomForm({ room }) {
         setValue("nameTa", selected.nameTa, { shouldValidate: true });
       }
       if (!watch("slug") || !isEdit) {
-        setValue("slug", slugify(selected.nameEn));
+        const baseSlug = slugify(selected.nameEn);
+        let uniqueSlug = baseSlug;
+        let counter = 2;
+        const usedSlugs = new Set(
+          (existingRoomsList || []).map((r) => (r.slug || "").toLowerCase())
+        );
+        while (usedSlugs.has(uniqueSlug.toLowerCase())) {
+          uniqueSlug = `${baseSlug}-${counter++}`;
+        }
+        setValue("slug", uniqueSlug, { shouldValidate: true });
       }
       setValue("isAc", Boolean(selected.isAc));
       if (!isEdit && selected.defaultOccupancy) {
@@ -557,7 +570,16 @@ export function RoomForm({ room }) {
       setValue("nameEn", created.nameEn, { shouldValidate: true });
       setValue("nameTa", created.nameTa || "", { shouldValidate: true });
       if (!watch("slug") || !isEdit) {
-        setValue("slug", slugify(created.nameEn));
+        const baseSlug = slugify(created.nameEn);
+        let uniqueSlug = baseSlug;
+        let counter = 2;
+        const usedSlugs = new Set(
+          (existingRoomsList || []).map((r) => (r.slug || "").toLowerCase())
+        );
+        while (usedSlugs.has(uniqueSlug.toLowerCase())) {
+          uniqueSlug = `${baseSlug}-${counter++}`;
+        }
+        setValue("slug", uniqueSlug, { shouldValidate: true });
       }
       setValue("isAc", Boolean(created.isAc));
       if (!isEdit && created.defaultOccupancy) {
