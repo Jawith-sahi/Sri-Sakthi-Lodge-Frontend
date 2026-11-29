@@ -407,6 +407,18 @@ export function ConfirmationView({ reference, token }) {
       <div className="space-y-6 print:hidden">
         {banner}
 
+        {/* Print & save button placed directly below the right side of booking confirmation banner */}
+        <div className="flex justify-end -mt-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => window.print()}
+            className="border-[#C6A052]/40 bg-white hover:border-[#C6A052] hover:bg-[#C6A052]/10 text-[#102B50] dark:bg-[#101C30] dark:text-[#E4C987] font-semibold shadow-xs"
+          >
+            <Printer className="h-4 w-4 text-[#C6A052]" aria-hidden="true" /> {tAll("common.print")}
+          </Button>
+        </div>
+
         <BookingDetails booking={booking} />
 
         {awaitingPayment ? (
@@ -432,9 +444,6 @@ export function ConfirmationView({ reference, token }) {
         </div>
 
         <div className="flex flex-wrap gap-3">
-          <Button variant="outline" onClick={() => window.print()}>
-            <Printer className="h-4 w-4" aria-hidden="true" /> {tAll("common.print")}
-          </Button>
           <LinkButton href={`/reviews?ref=${encodeURIComponent(booking.reference || "")}`} variant="outline">
             <Star className="h-4 w-4 text-[#C6A052] fill-[#C6A052]/20" aria-hidden="true" /> {locale === "ta" ? "கருத்து தெரிவிக்க" : "Give Feedback"}
           </LinkButton>
