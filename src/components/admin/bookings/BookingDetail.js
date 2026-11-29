@@ -103,7 +103,22 @@ export function BookingDetail({ id }) {
   const { loading, booking, error } = state;
 
   async function handlePaymentStatusSelect(newStatus) {
-    if (!booking || newStatus === booking.paymentStatus) return;
+    if (!booking) return;
+    const isWalkIn = booking.source === "walk-in" || booking.source === "walkin";
+    const totalAmount = Number(booking.totalAmount || 0);
+    const amountPaid = Number(booking.amountPaid || 0);
+    const balanceAmount = Number(booking.balanceAmount ?? Math.max(0, totalAmount - amountPaid));
+    const isAdvance =
+      !isWalkIn &&
+      (booking.paymentStatus === "partial" ||
+        (amountPaid > 0 && (totalAmount > amountPaid || balanceAmount > 0)));
+    const currentEffective = isAdvance
+      ? "partial"
+      : (booking.paymentStatus === "paid" && balanceAmount <= 0)
+      ? "paid"
+      : booking.paymentStatus;
+
+    if (newStatus === currentEffective) return;
 
     if (newStatus === "paid") {
       setPaymentModal({
@@ -116,7 +131,9 @@ export function BookingDetail({ id }) {
     }
 
     if (newStatus === "partial") {
-      const defaultAdvance = Number(booking.advanceAmount || Math.round(Number(booking.totalAmount) * 0.3));
+      const defaultAdvance = Number(
+        booking.advanceAmount || (amountPaid > 0 ? amountPaid : Math.round(Number(booking.totalAmount) * 0.3))
+      );
       setPaymentModal({
         targetStatus: "partial",
         title: "Change to Advance Paid?",
@@ -400,6 +417,19 @@ export function BookingDetail({ id }) {
         <section aria-labelledby="pay-title">
           {(() => {
             const isWalkIn = booking.source === "walk-in" || booking.source === "walkin";
+            const totalAmount = Number(booking.totalAmount || 0);
+            const amountPaid = Number(booking.amountPaid || 0);
+            const balanceAmount = Number(booking.balanceAmount ?? Math.max(0, totalAmount - amountPaid));
+            const isAdvance =
+              !isWalkIn &&
+              (booking.paymentStatus === "partial" ||
+                (amountPaid > 0 && (totalAmount > amountPaid || balanceAmount > 0)));
+            const effectivePaymentStatus = isAdvance
+              ? "partial"
+              : (booking.paymentStatus === "paid" && balanceAmount <= 0)
+              ? "paid"
+              : booking.paymentStatus;
+
             return (
               <>
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -410,13 +440,13 @@ export function BookingDetail({ id }) {
                     </label>
                     <select
                       id="manual-payment-select"
-                      value={booking.paymentStatus === "paid" ? "paid" : (!isWalkIn && booking.paymentStatus === "partial") ? "partial" : booking.paymentStatus === "pending" ? "pending" : "unpaid"}
+                      value={effectivePaymentStatus}
                       onChange={(e) => handlePaymentStatusSelect(e.target.value)}
                       disabled={updatingPayment}
                       className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-primary-950 shadow-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50 cursor-pointer"
                     >
                       <option value="unpaid">Unpaid</option>
-                      {booking.paymentStatus === "pending" && <option value="pending">Pending verification</option>}
+                      {effectivePaymentStatus === "pending" && <option value="pending">Pending verification</option>}
                       {!isWalkIn && <option value="partial">Advance paid</option>}
                       <option value="paid">Fully paid</option>
                     </select>
@@ -425,19 +455,19 @@ export function BookingDetail({ id }) {
                 <dl className="divide-y divide-line rounded-[var(--radius-card)] border border-line bg-white">
                   <Row label="Payment status">
                     <div className="flex flex-wrap items-center gap-2">
-                      <MetaBadge value={isWalkIn && booking.paymentStatus === "partial" ? "unpaid" : booking.paymentStatus} meta={PAYMENT_STATUS_META} />
-                      {!isWalkIn && booking.paymentStatus === "partial" && Number(booking.amountPaid) > 0 ? (
+                      <MetaBadge value={effectivePaymentStatus} meta={PAYMENT_STATUS_META} />
+                      {effectivePaymentStatus === "partial" && amountPaid > 0 ? (
                         <span className="text-xs font-bold text-sky-800">
-                          ({formatINR(booking.amountPaid)} paid)
+                          ({formatINR(amountPaid)} paid)
                         </span>
                       ) : null}
                     </div>
                   </Row>
-                  <Row label="Total">{formatINR(booking.totalAmount)}</Row>
-                  <Row label="Paid">{formatINR(booking.amountPaid)}</Row>
+                  <Row label="Total">{formatINR(totalAmount)}</Row>
+                  <Row label="Paid">{formatINR(amountPaid)}</Row>
                   <Row label="Balance">
-                    <span className={Number(booking.balanceAmount) > 0 ? "font-bold text-amber-700" : "font-bold text-emerald-700"}>
-                      {formatINR(booking.balanceAmount)}
+                    <span className={balanceAmount > 0 ? "font-bold text-amber-700" : "font-bold text-emerald-700"}>
+                      {formatINR(balanceAmount)}
                     </span>
                   </Row>
                 </dl>

@@ -56,14 +56,27 @@ function buildBookingsCsv(bookings) {
     }
     const utr = cleanUtr ? `UTR: ${cleanUtr}` : "";
     const sourceLabel = isWalkIn ? "Walk-in" : "Online";
-    const paymentLabel =
-      b.paymentStatus === "paid"
-        ? "Fully paid"
-        : b.paymentStatus === "pending"
-        ? "Pending verification"
-        : !isWalkIn && b.paymentStatus === "partial"
-        ? "Advance paid"
-        : "Unpaid";
+    const totalAmount = Number(b.totalAmount || 0);
+    const paidAmount = Number(
+      b.amountPaid != null
+        ? b.amountPaid
+        : totalAmount - Number(b.balanceAmount ?? totalAmount)
+    );
+    const balanceAmount = Number(
+      b.balanceAmount != null ? b.balanceAmount : Math.max(0, totalAmount - paidAmount)
+    );
+    const isAdvance =
+      !isWalkIn &&
+      (b.paymentStatus === "partial" ||
+        (paidAmount > 0 && (totalAmount > paidAmount || balanceAmount > 0)));
+
+    const paymentLabel = isAdvance
+      ? `Advance paid (${formatINR(paidAmount)} paid)`
+      : b.paymentStatus === "paid" || (totalAmount > 0 && paidAmount >= totalAmount && balanceAmount <= 0)
+      ? "Fully paid"
+      : b.paymentStatus === "pending"
+      ? "Pending verification"
+      : "Unpaid";
     const statusLabel = BOOKING_STATUS_META[b.status]?.label || b.status || "—";
     const createdStr = formatDateTimeIST(b.createdAt, "en") || "";
 
@@ -230,13 +243,39 @@ export function BookingsList() {
       render: (b) => {
         const isWalkIn = b.source === "walk-in" || b.source === "walkin";
         const status = b.paymentStatus;
+        const totalAmount = Number(b.totalAmount || 0);
         const paidAmount = Number(
           b.amountPaid != null
             ? b.amountPaid
-            : Number(b.totalAmount || 0) - Number(b.balanceAmount ?? (b.totalAmount || 0))
+            : totalAmount - Number(b.balanceAmount ?? totalAmount)
+        );
+        const balanceAmount = Number(
+          b.balanceAmount != null ? b.balanceAmount : Math.max(0, totalAmount - paidAmount)
         );
 
-        if (status === "paid") {
+        // Advance paid: if partial status OR any advance has been paid while balance remains
+        const isAdvance =
+          !isWalkIn &&
+          (status === "partial" ||
+            (paidAmount > 0 && (totalAmount > paidAmount || balanceAmount > 0)));
+
+        if (isAdvance) {
+          return (
+            <div className="flex flex-col items-start gap-0.5">
+              <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700 border border-blue-200">
+                Advance paid
+              </span>
+              <span className="text-[11px] font-bold text-sky-800 ml-1 whitespace-nowrap">
+                {formatINR(paidAmount)} paid
+              </span>
+            </div>
+          );
+        }
+
+        if (
+          status === "paid" ||
+          (totalAmount > 0 && paidAmount >= totalAmount && balanceAmount <= 0)
+        ) {
           return (
             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 border border-emerald-200">
               Fully paid
@@ -250,25 +289,9 @@ export function BookingsList() {
               <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-900 border border-amber-300">
                 Pending verification
               </span>
-              <span className="text-[11px] font-medium text-amber-700 ml-1">
+              <span className="text-[11px] font-medium text-amber-700 ml-1 whitespace-nowrap">
                 Advance via UPI
               </span>
-            </div>
-          );
-        }
-
-        // Advance paid is strictly for online bookings — walk-in guests do not pay online advance
-        if (!isWalkIn && (status === "partial" || (status !== "paid" && paidAmount > 0))) {
-          return (
-            <div className="flex flex-col items-start gap-0.5">
-              <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700 border border-blue-200">
-                Advance paid
-              </span>
-              {paidAmount > 0 ? (
-                <span className="text-[11px] font-bold text-sky-800 ml-1">
-                  {formatINR(paidAmount)}
-                </span>
-              ) : null}
             </div>
           );
         }
