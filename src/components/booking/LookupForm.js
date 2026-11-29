@@ -104,10 +104,19 @@ export function LookupForm() {
     <div className="space-y-8">
       <form onSubmit={handleSubmit(onSubmit)} noValidate aria-label={t("heading")} className="space-y-4 rounded-2xl border border-[#C6A052]/15 bg-white dark:bg-[#101C30] p-6 shadow-md sm:p-8">
         <p className="text-muted">{t("intro")}</p>
-        <Input name="reference" label={t("reference")} required autoComplete="off" error={errors.reference?.message} {...register("reference")} />
+        <Input
+          name="reference"
+          label={t("reference")}
+          placeholder="e.g. SSL-20261130-XXXX or UPI UTR"
+          required
+          autoComplete="off"
+          error={errors.reference?.message}
+          {...register("reference")}
+        />
         <Input
           name="phone"
           label={t("phone")}
+          placeholder="10-digit mobile number"
           required
           type="tel"
           inputMode="numeric"

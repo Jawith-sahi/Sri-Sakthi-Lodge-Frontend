@@ -580,8 +580,8 @@
     },
     "lookup": {
       "heading": "Find your booking",
-      "intro": "Enter your booking reference and the mobile number you used when booking.",
-      "reference": "Booking reference",
+      "intro": "Enter your booking reference or UPI / UTR transaction reference, along with the mobile number you used when booking.",
+      "reference": "Booking reference or UPI / UTR Ref",
       "phone": "Mobile number",
       "find": "Find booking",
       "notFound": "We could not find a booking with those details. Please check and try again.",
