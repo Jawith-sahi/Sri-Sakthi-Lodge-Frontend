@@ -276,34 +276,79 @@ export function ConfirmationView({ reference, token }) {
   const tAll = useTranslations();
   const locale = useLocale();
   const [booking, setBooking] = useState(null);
-  const [state, setState] = useState(reference ? "loading" : "missing"); // loading | ready | error | missing
 
-  // Hide sensitive tokens / keys from the URL and handle internally
+  // Dynamic state that handles reference from props, URL parameters, or sessionStorage fallback
+  const [activeRef, setActiveRef] = useState(reference || "");
+  const [activeToken, setActiveToken] = useState(token || "");
+  const [state, setState] = useState("loading"); // loading | ready | error | missing
+
+  // Resolve reference & token from URL searchParams or sessionStorage if prop was empty
   useEffect(() => {
-    if (typeof window !== "undefined" && token && reference) {
-      sessionStorage.setItem(`booking_token_${reference}`, token);
-      const cleanUrl = window.location.pathname + `?ref=${encodeURIComponent(reference)}`;
-      window.history.replaceState({}, "", cleanUrl);
+    let currentRef = reference;
+    let currentToken = token;
+
+    if (typeof window !== "undefined") {
+      if (!currentRef) {
+        const urlParams = new URLSearchParams(window.location.search);
+        currentRef = urlParams.get("ref") || sessionStorage.getItem("last_booking_reference") || "";
+        currentToken = currentToken || urlParams.get("token") || (currentRef ? sessionStorage.getItem(`booking_token_${currentRef}`) : "") || "";
+      }
+
+      if (currentRef && currentToken) {
+        sessionStorage.setItem(`booking_token_${currentRef}`, currentToken);
+        const cleanUrl = window.location.pathname + `?ref=${encodeURIComponent(currentRef)}`;
+        window.history.replaceState({}, "", cleanUrl);
+      }
+    }
+
+    if (currentRef) {
+      setActiveRef(currentRef);
+      setActiveToken(currentToken);
+    } else {
+      setState("missing");
     }
   }, [reference, token]);
 
   const load = useCallback(
     async (signal) => {
-      if (!reference) {
+      const refToFetch =
+        activeRef ||
+        reference ||
+        (typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search).get("ref") || sessionStorage.getItem("last_booking_reference")
+          : "") ||
+        "";
+
+      if (!refToFetch) {
         setState("missing");
         return;
       }
+
       setState("loading");
-      const activeToken =
-        token || (typeof window !== "undefined" ? sessionStorage.getItem(`booking_token_${reference}`) : "") || "";
+      const tokenToUse =
+        activeToken ||
+        token ||
+        (typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search).get("token") || sessionStorage.getItem(`booking_token_${refToFetch}`)
+          : "") ||
+        "";
+
       try {
-        setBooking(await getPublicBooking(reference, activeToken, { signal }));
-        setState("ready");
+        const data = await getPublicBooking(refToFetch, tokenToUse, { signal });
+        if (data) {
+          setBooking(data);
+          setState("ready");
+          if (typeof window !== "undefined") {
+            sessionStorage.setItem("last_booking_reference", refToFetch);
+          }
+        } else {
+          setState("error");
+        }
       } catch (error) {
-        if (!error.isAborted) setState("error");
+        if (!error?.isAborted) setState("error");
       }
     },
-    [reference, token]
+    [activeRef, reference, activeToken, token]
   );
 
   useEffect(() => {

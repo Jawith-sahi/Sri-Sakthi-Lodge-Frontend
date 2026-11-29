@@ -175,10 +175,30 @@ export function PaymentPanel({
         setSubmitted(true);
         toast.success("Payment reference submitted and booking confirmed!");
         setTimeout(() => {
+          const targetRef =
+            booking?.reference ||
+            booking?.Reference ||
+            reference ||
+            (typeof window !== "undefined" ? sessionStorage.getItem("last_booking_reference") : "") ||
+            "";
+          const targetToken =
+            booking?.accessToken ||
+            booking?.token ||
+            (typeof window !== "undefined" && targetRef ? sessionStorage.getItem(`booking_token_${targetRef}`) : "") ||
+            "";
+
+          if (typeof window !== "undefined" && targetRef) {
+            sessionStorage.setItem("last_booking_reference", targetRef);
+            if (targetToken) {
+              sessionStorage.setItem(`booking_token_${targetRef}`, targetToken);
+            }
+          }
+
           if (onVerified) {
-            onVerified({ utr: clean, reference: booking?.reference || reference });
-          } else if (typeof window !== "undefined" && booking?.reference) {
-            window.location.href = `/booking/success?ref=${encodeURIComponent(booking.reference)}`;
+            onVerified({ utr: clean, reference: targetRef, token: targetToken });
+          } else if (typeof window !== "undefined" && targetRef) {
+            const tokenQuery = targetToken ? `&token=${encodeURIComponent(targetToken)}` : "";
+            window.location.href = `/booking/success?ref=${encodeURIComponent(targetRef)}${tokenQuery}`;
           }
         }, 1200);
       } else {

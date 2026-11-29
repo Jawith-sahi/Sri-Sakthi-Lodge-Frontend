@@ -241,8 +241,11 @@ export function BookingFlow() {
       }
 
       setCreated(result);
-      if (typeof window !== "undefined" && result.accessToken) {
-        sessionStorage.setItem(`booking_token_${result.reference}`, result.accessToken);
+      if (typeof window !== "undefined" && result?.reference) {
+        sessionStorage.setItem("last_booking_reference", result.reference);
+        if (result.accessToken) {
+          sessionStorage.setItem(`booking_token_${result.reference}`, result.accessToken);
+        }
       }
 
       return result;
@@ -325,11 +328,27 @@ export function BookingFlow() {
     }
   }
 
-  const goConfirmation = () => {
-    if (typeof window !== "undefined" && created?.accessToken) {
-      sessionStorage.setItem(`booking_token_${created.reference}`, created.accessToken);
+  const goConfirmation = (verifiedData) => {
+    const targetRef =
+      verifiedData?.reference ||
+      created?.reference ||
+      (typeof window !== "undefined" ? sessionStorage.getItem("last_booking_reference") : "") ||
+      "";
+    const targetToken =
+      verifiedData?.token ||
+      created?.accessToken ||
+      (typeof window !== "undefined" && targetRef ? sessionStorage.getItem(`booking_token_${targetRef}`) : "") ||
+      "";
+
+    if (typeof window !== "undefined" && targetRef) {
+      sessionStorage.setItem("last_booking_reference", targetRef);
+      if (targetToken) {
+        sessionStorage.setItem(`booking_token_${targetRef}`, targetToken);
+      }
     }
-    router.push(`/booking/success?ref=${encodeURIComponent(created?.reference || "")}`);
+
+    const tokenParam = targetToken ? `&token=${encodeURIComponent(targetToken)}` : "";
+    router.push(`/booking/success?ref=${encodeURIComponent(targetRef)}${tokenParam}`);
   };
 
   // ---- Backend not connected: be honest, offer phone/WhatsApp instead of fake availability ----
