@@ -7,24 +7,24 @@ export function Skeleton({ className, ...props }) {
 export function RoomCardSkeleton() {
   return (
     <div
-      className="overflow-hidden rounded-2xl border border-line bg-white shadow-sm"
+      className="overflow-hidden rounded-xl sm:rounded-2xl border border-line bg-white shadow-sm"
       aria-hidden="true"
     >
-      <Skeleton className="aspect-[16/10] w-full rounded-none" />
-      <div className="space-y-3.5 p-5">
+      <Skeleton className="aspect-[16/11] w-full rounded-none" />
+      <div className="space-y-2 p-3 sm:space-y-3.5 sm:p-5">
         <div className="flex items-center justify-between gap-2">
-          <Skeleton className="h-6 w-3/5 rounded-md" />
-          <Skeleton className="h-5 w-16 rounded-full" />
+          <Skeleton className="h-4 sm:h-6 w-3/5 rounded-md" />
+          <Skeleton className="h-4 sm:h-5 w-14 sm:w-16 rounded-full" />
         </div>
-        <Skeleton className="h-4 w-full rounded-md" />
-        <Skeleton className="h-4 w-4/5 rounded-md" />
-        <div className="flex items-center gap-3 pt-2">
-          <Skeleton className="h-4 w-20 rounded-md" />
-          <Skeleton className="h-4 w-20 rounded-md" />
+        <Skeleton className="h-3 sm:h-4 w-full rounded-md" />
+        <Skeleton className="h-3 sm:h-4 w-4/5 rounded-md hidden sm:block" />
+        <div className="flex items-center gap-2 pt-1 sm:pt-2">
+          <Skeleton className="h-3 sm:h-4 w-16 sm:w-20 rounded-md" />
+          <Skeleton className="h-3 sm:h-4 w-16 sm:w-20 rounded-md hidden sm:block" />
         </div>
-        <div className="flex gap-2 pt-3 border-t border-line/60">
-          <Skeleton className="h-11 w-1/2 rounded-lg" />
-          <Skeleton className="h-11 w-1/2 rounded-lg" />
+        <div className="flex flex-col sm:flex-row gap-1.5 sm:gap-2 pt-2 sm:pt-3 border-t border-line/60">
+          <Skeleton className="h-8 sm:h-11 w-full sm:w-1/2 rounded-lg" />
+          <Skeleton className="h-8 sm:h-11 w-full sm:w-1/2 rounded-lg" />
         </div>
       </div>
     </div>

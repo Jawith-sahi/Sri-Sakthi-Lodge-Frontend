@@ -189,7 +189,7 @@ export default async function RoomDetailPage({ params }) {
       {related.length ? (
         <Section tone="muted">
           <h2 className="mb-8 font-serif text-3xl font-bold text-primary-900">{t("related")}</h2>
-          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
             {related.map((r) => (
               <li key={r.id || r.slug}>
                 <RoomCard room={r} />

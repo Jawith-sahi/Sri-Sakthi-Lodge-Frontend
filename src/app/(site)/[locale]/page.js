@@ -73,7 +73,7 @@ export default async function HomePage({ params }) {
         <SectionHeading id="rooms-title" title={t("roomsTitle")} subtitle={t("roomsSubtitle")} />
         {rooms.length ? (
           <>
-            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
               {rooms.map((room) => (
                 <li key={room.id || room.slug}>
                   <RoomCard room={room} />

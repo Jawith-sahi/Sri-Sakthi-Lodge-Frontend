@@ -148,7 +148,7 @@ export function RoomsExplorer({ rooms }) {
         />
       ) : (
         <>
-          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
             {pagedRooms.map((room, index) => (
               <li key={room.id || room.slug}>
                 <RoomCard room={room} priority={index < 3} />

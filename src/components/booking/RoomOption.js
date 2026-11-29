@@ -163,7 +163,9 @@ export function RoomOption({ option, nights, onSelect, highlighted, initialRooms
 
                 <Button
                   variant="accent"
-                  className="mt-3.5 w-full sm:w-auto font-semibold shadow-gold-sm px-6 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className={`mt-3.5 w-full sm:w-auto font-semibold shadow-gold-sm px-6 disabled:opacity-50 disabled:cursor-not-allowed ${
+                    allRoomNumbers.length > 0 ? "hidden sm:inline-flex" : ""
+                  }`}
                   disabled={count === 0}
                   onClick={handleSelect}
                 >
@@ -248,6 +250,18 @@ export function RoomOption({ option, nights, onSelect, highlighted, initialRooms
                 </button>
               );
             })}
+          </div>
+
+          {/* Mobile-only "Select this room" button below the room numbers */}
+          <div className="mt-4 pt-3 border-t border-line/60 sm:hidden">
+            <Button
+              variant="accent"
+              className="w-full font-semibold shadow-gold-sm py-3 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled={count === 0}
+              onClick={handleSelect}
+            >
+              {t("select")}
+            </Button>
           </div>
         </div>
       ) : null}
