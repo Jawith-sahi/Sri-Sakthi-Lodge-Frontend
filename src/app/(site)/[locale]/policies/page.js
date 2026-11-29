@@ -9,13 +9,16 @@ import {
   LateCheckoutPolicy,
   PaymentsPolicy,
   RulesPolicy,
+  TextBlocks,
 } from "@/components/policies/PolicyParts";
 import { Notice } from "@/components/ui/States";
 import { Link } from "@/i18n/navigation";
 import { POLICY_LINKS } from "@/constants/nav";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { loadContent } from "@/lib/content";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { breadcrumbJsonLd } from "@/lib/seo/jsonld";
+import { pick } from "@/lib/utils/localize";
 
 export async function generateMetadata({ params }) {
   const { locale } = await params;
@@ -26,7 +29,13 @@ export async function generateMetadata({ params }) {
 export default async function PoliciesPage({ params }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [t, tNav, tFooter] = await Promise.all([getTranslations("policies"), getTranslations("nav"), getTranslations("footer")]);
+  const [t, tNav, tFooter, content] = await Promise.all([
+    getTranslations("policies"),
+    getTranslations("nav"),
+    getTranslations("footer"),
+    loadContent(),
+  ]);
+  const cmsLodgePolicy = pick(content.policies?.lodge, locale);
 
   const sections = [
     { key: "checkIn", Body: CheckInOutPolicy },
@@ -44,16 +53,22 @@ export default async function PoliciesPage({ params }) {
       <Breadcrumbs items={[{ name: tNav("home"), href: "/" }, { name: t("heading") }]} />
       <Section>
         <div className="mx-auto max-w-3xl">
-          <Notice tone="warning" title={t("draftTitle")} className="mb-8">
-            {t("draftBody")}
-          </Notice>
+          {!cmsLodgePolicy ? (
+            <Notice tone="warning" title={t("draftTitle")} className="mb-8">
+              {t("draftBody")}
+            </Notice>
+          ) : null}
           <div className="prose-policy">
-            {sections.map(({ key, Body }) => (
-              <section key={key}>
-                <h2>{t(`sections.${key}`)}</h2>
-                <Body />
-              </section>
-            ))}
+            {cmsLodgePolicy ? (
+              <TextBlocks text={cmsLodgePolicy} />
+            ) : (
+              sections.map(({ key, Body }) => (
+                <section key={key}>
+                  <h2>{t(`sections.${key}`)}</h2>
+                  <Body />
+                </section>
+              ))
+            )}
           </div>
 
           <h2 className="mb-3 mt-10 text-lg font-bold text-primary-900">{t("relatedTitle")}</h2>

@@ -1,16 +1,22 @@
 import { getTranslations } from "next-intl/server";
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { Notice } from "@/components/ui/States";
-import { getAddressLine, getDirectionsUrl, getPublicPhones, getValidMapsUrl, getWhatsAppDisplay, getWhatsAppUrl, lodge } from "@/config/lodge";
+import { getAddressLine, getDirectionsUrl, getLodgeEmail, getPublicPhones, getValidMapsUrl, getWhatsAppDisplay, getWhatsAppUrl, lodge } from "@/config/lodge";
+import { loadContent } from "@/lib/content";
 
 /** Address, phone numbers, WhatsApp, Email and map. Map embed only appears once a real embed URL is configured. */
 export async function ContactInfo({ compact = false }) {
-  const t = await getTranslations("contact");
-  const phones = getPublicPhones();
-  const whatsappUrl = getWhatsAppUrl(t("whatsappMessage"));
-  const whatsappDisplay = getWhatsAppDisplay();
-  const directionsUrl = getDirectionsUrl();
-  const mapsUrl = getValidMapsUrl();
+  const [t, content] = await Promise.all([
+    getTranslations("contact"),
+    loadContent(),
+  ]);
+  const phones = getPublicPhones(content);
+  const whatsappUrl = getWhatsAppUrl(content, t("whatsappMessage"));
+  const whatsappDisplay = getWhatsAppDisplay(content);
+  const directionsUrl = getDirectionsUrl(content);
+  const lodgeEmail = getLodgeEmail(content);
+  const addressLine = getAddressLine(content);
+  const mapsUrl = getValidMapsUrl(directionsUrl);
   const embed = lodge.mapsEmbedUrl && lodge.mapsEmbedUrl.startsWith("https://www.google.com/maps/embed") ? lodge.mapsEmbedUrl : null;
 
   return (
@@ -19,7 +25,7 @@ export async function ContactInfo({ compact = false }) {
         <MapPin className="mt-1 h-5 w-5 shrink-0 text-[#C6A052]" aria-hidden="true" />
         <div>
           <h3 className="font-serif text-lg font-bold text-primary-900">{t("addressTitle")}</h3>
-          <address className="mt-1 not-italic text-ink">{getAddressLine()}</address>
+          <address className="mt-1 not-italic text-ink">{addressLine}</address>
           {!compact ? <p className="mt-1 text-sm text-muted">{t("hoursNote", { time: lodge.checkIn.label })}</p> : null}
         </div>
       </div>
@@ -58,14 +64,14 @@ export async function ContactInfo({ compact = false }) {
         </div>
       ) : null}
 
-      {lodge.email ? (
+      {lodgeEmail ? (
         <div className="flex gap-3">
           <Mail className="mt-1 h-5 w-5 shrink-0 text-[#C6A052]" aria-hidden="true" />
           <div>
             <h3 className="font-serif text-lg font-bold text-primary-900">{t("emailTitle")}</h3>
             <p className="mt-1">
-              <a href={`mailto:${lodge.email}`} className="text-ink hover:text-primary hover:underline font-medium">
-                {lodge.email}
+              <a href={`mailto:${lodgeEmail}`} className="text-ink hover:text-primary hover:underline font-medium">
+                {lodgeEmail}
               </a>
             </p>
           </div>
@@ -97,9 +103,9 @@ export async function ContactInfo({ compact = false }) {
           </a>
         ) : null}
 
-        {lodge.email ? (
+        {lodgeEmail ? (
           <a
-            href={`mailto:${lodge.email}`}
+            href={`mailto:${lodgeEmail}`}
             className="group relative flex items-center justify-center gap-2.5 rounded-xl border border-[#C6A052]/40 bg-gradient-to-r from-[#102B50] via-[#163863] to-[#102B50] px-4 py-3 text-xs sm:text-sm font-bold uppercase tracking-wider text-[#F3DE9E] shadow-[0_2px_10px_rgba(16,43,80,0.25)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#C6A052] hover:text-white hover:shadow-[0_4px_16px_rgba(198,160,82,0.35)] active:translate-y-0 active:scale-[0.98]"
           >
             <Mail className="h-4 w-4 text-[#E4C987] shrink-0 transition-transform duration-200 group-hover:scale-110" aria-hidden="true" />

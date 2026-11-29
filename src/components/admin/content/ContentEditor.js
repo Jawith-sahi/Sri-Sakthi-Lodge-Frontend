@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
-import { Car, Coffee, Plus, Trash2, Wifi } from "lucide-react";
+import { Car, Coffee, Mail, MapPin, MessageCircle, Phone, Plus, Trash2, Wifi } from "lucide-react";
 import { toast } from "sonner";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { Button } from "@/components/ui/Button";
@@ -14,6 +14,7 @@ import { adminGetContent, adminPublishContent, adminSaveContent } from "@/lib/ap
 import { getAdminErrorMessage } from "@/lib/api/errors";
 
 const POLICY_FIELDS = [
+  { key: "lodge", label: "Lodge policies (General rules, check-in & stay guidelines)" },
   { key: "cancellation", label: "Cancellation policy" },
   { key: "terms", label: "Terms and conditions" },
   { key: "privacy", label: "Privacy policy" },
@@ -30,6 +31,21 @@ function toForm(c = {}) {
     announcementTa: c.announcement?.text?.ta || "",
     faq: (c.faq || []).map((f) => ({ qEn: f.q?.en || "", qTa: f.q?.ta || "", aEn: f.a?.en || "", aTa: f.a?.ta || "" })),
     policies: Object.fromEntries(POLICY_FIELDS.map(({ key }) => [key, { en: c.policies?.[key]?.en || "", ta: c.policies?.[key]?.ta || "" }])),
+
+    // Contact Information (Footer, Contact Page & Quick Action Buttons)
+    contactPhones: (c.contact?.phones && c.contact.phones.length > 0)
+      ? c.contact.phones.map((p) => ({ name: p.name || "", digits: p.digits || "", primary: Boolean(p.primary) }))
+      : [
+          { name: "Raja", digits: "7200074204", primary: true },
+          { name: "M. Radhakrishnan", digits: "9489355450", primary: false },
+        ],
+    contactEmail: c.contact?.email ?? "contactsslodge@gmail.com",
+    contactWhatsapp: c.contact?.whatsappNumber ?? "9497579047",
+    contactMapsUrl: c.contact?.mapsUrl ?? "https://www.google.com/maps?ll=8.15175,77.33625&z=17&t=h&hl=en&gl=IN&mapclient=embed",
+    addressLine1: c.contact?.address?.line1 ?? "Friday Market Junction, towards kurunthancodu Road",
+    addressDistrict: c.contact?.address?.district ?? "Kanyakumari District",
+    addressState: c.contact?.address?.state ?? "Tamil Nadu",
+    addressPostalCode: c.contact?.address?.postalCode ?? "629203",
 
     // Facilities & Amenities
     breakfastActive: c.facilities?.breakfast?.active ?? true,
@@ -123,6 +139,25 @@ function fromForm(v) {
     });
   }
 
+  const contact = {
+    phones: (v.contactPhones || [])
+      .filter((p) => p.digits?.trim())
+      .map((p) => ({
+        name: p.name?.trim() || "",
+        digits: p.digits?.replace(/\D/g, "") || "",
+        primary: Boolean(p.primary),
+      })),
+    email: v.contactEmail?.trim() || "",
+    whatsappNumber: v.contactWhatsapp?.replace(/\D/g, "") || "",
+    mapsUrl: v.contactMapsUrl?.trim() || "",
+    address: {
+      line1: v.addressLine1?.trim() || "",
+      district: v.addressDistrict?.trim() || "",
+      state: v.addressState?.trim() || "",
+      postalCode: v.addressPostalCode?.trim() || "",
+    },
+  };
+
   return {
     about: { en: v.aboutEn, ta: v.aboutTa },
     aboutImageUrl: v.aboutImageUrl,
@@ -134,6 +169,7 @@ function fromForm(v) {
     policies: v.policies,
     facilities,
     amenities,
+    contact,
   };
 }
 
@@ -156,6 +192,7 @@ export function ContentEditor() {
   const { register, handleSubmit, reset, watch, setValue, control, formState: { isDirty } } = useForm({ defaultValues: toForm() });
   const faq = useFieldArray({ control, name: "faq" });
   const customFacilities = useFieldArray({ control, name: "customFacilities" });
+  const contactPhones = useFieldArray({ control, name: "contactPhones" });
 
   const load = () => {
     setState({ loading: true, error: null });
@@ -461,6 +498,135 @@ export function ContentEditor() {
           </Button>
         </Block>
 
+        <Block
+          title="Contact information"
+          description="Manage phone numbers, email, WhatsApp, and lodge address shown dynamically across the footer, contact page, header and quick action buttons."
+        >
+          {/* Phone Numbers Management */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <label className="text-sm font-semibold text-primary-900 dark:text-white flex items-center gap-2">
+                <Phone className="h-4 w-4 text-[#C6A052]" /> Phone Numbers
+              </label>
+              <span className="text-xs text-muted">Primary phone is used on header 'Call Now' buttons</span>
+            </div>
+
+            {contactPhones.fields.map((f, i) => (
+              <div
+                key={f.id}
+                className="flex flex-wrap items-center gap-3 rounded-xl border border-line/80 bg-[#F5F7FB]/70 dark:bg-[#0d1b2e] p-3.5"
+              >
+                <div className="flex-1 min-w-[140px]">
+                  <Input
+                    name={`contactPhones.${i}.name`}
+                    label="Contact person / Label"
+                    placeholder="e.g. Raja"
+                    {...register(`contactPhones.${i}.name`)}
+                  />
+                </div>
+                <div className="flex-1 min-w-[160px]">
+                  <Input
+                    name={`contactPhones.${i}.digits`}
+                    label="10-digit mobile number"
+                    placeholder="e.g. 7200074204"
+                    maxLength={10}
+                    {...register(`contactPhones.${i}.digits`)}
+                  />
+                </div>
+                <div className="flex items-center gap-2 pt-6">
+                  <Checkbox
+                    name={`contactPhones.${i}.primary`}
+                    label="Primary"
+                    {...register(`contactPhones.${i}.primary`)}
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => contactPhones.remove(i)}
+                    aria-label={`Remove phone ${i + 1}`}
+                  >
+                    <Trash2 className="h-4 w-4 text-danger-600" />
+                  </Button>
+                </div>
+              </div>
+            ))}
+
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => contactPhones.append({ name: "", digits: "", primary: false })}
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" /> Add another phone number
+            </Button>
+          </div>
+
+          {/* Email & WhatsApp */}
+          <div className="grid gap-4 sm:grid-cols-2 pt-4 border-t border-line/60">
+            <Input
+              name="contactEmail"
+              label="Email address"
+              type="email"
+              placeholder="contactsslodge@gmail.com"
+              {...register("contactEmail")}
+            />
+            <Input
+              name="contactWhatsapp"
+              label="WhatsApp number"
+              placeholder="e.g. 9497579047"
+              hint="10-digit mobile or international format with 91"
+              {...register("contactWhatsapp")}
+            />
+          </div>
+
+          {/* Google Maps Directions URL */}
+          <div className="pt-2">
+            <Input
+              name="contactMapsUrl"
+              label="Google Maps directions link"
+              placeholder="https://www.google.com/maps?..."
+              hint="Link opened when visitors click 'Google Maps Directions' in footer or contact section"
+              {...register("contactMapsUrl")}
+            />
+          </div>
+
+          {/* Lodge Address */}
+          <div className="pt-4 border-t border-line/60 space-y-3">
+            <label className="text-sm font-semibold text-primary-900 dark:text-white flex items-center gap-2">
+              <MapPin className="h-4 w-4 text-[#C6A052]" /> Lodge Address
+            </label>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <Input
+                  name="addressLine1"
+                  label="Street / Landmark (Line 1)"
+                  placeholder="Friday Market Junction, towards kurunthancodu Road"
+                  {...register("addressLine1")}
+                />
+              </div>
+              <Input
+                name="addressDistrict"
+                label="District"
+                placeholder="Kanyakumari District"
+                {...register("addressDistrict")}
+              />
+              <Input
+                name="addressState"
+                label="State"
+                placeholder="Tamil Nadu"
+                {...register("addressState")}
+              />
+              <Input
+                name="addressPostalCode"
+                label="Postal Code (PIN)"
+                placeholder="629203"
+                {...register("addressPostalCode")}
+              />
+            </div>
+          </div>
+        </Block>
+
         <Block title="Frequently asked questions" description="Questions with an English question and answer are shown on the website.">
           {faq.fields.length === 0 ? <p className="text-sm text-muted">No questions yet.</p> : null}
           {faq.fields.map((f, i) => (
@@ -484,13 +650,32 @@ export function ContentEditor() {
           </Button>
         </Block>
 
-        <Block title="Policies" description="If a policy is left empty, the website shows only the facts already confirmed in its settings. Have the lodge owner approve policy wording, especially refunds.">
+        <Block
+          title="Policies"
+          description="Manage all policies shown in the website footer and individual policy pages. If left empty, built-in defaults are displayed."
+        >
           {POLICY_FIELDS.map(({ key, label }) => (
-            <div key={key}>
-              <h3 className="mb-2 text-sm font-semibold text-primary-900">{label}</h3>
+            <div key={key} className="rounded-xl border border-line/70 bg-[#FAF7F2]/50 dark:bg-[#12233e]/50 p-4 space-y-3">
+              <h3 className="text-base font-bold text-primary-950 dark:text-white flex items-center justify-between">
+                <span>{label}</span>
+                <span className="text-xs font-mono font-normal text-muted lowercase">/{key === "lodge" ? "policies" : key === "cancellation" ? "cancellation-policy" : key === "terms" ? "terms-and-conditions" : "privacy-policy"}</span>
+              </h3>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Textarea name={`policies.${key}.en`} label="English" rows={6} {...register(`policies.${key}.en`)} />
-                <Textarea name={`policies.${key}.ta`} label="Tamil" lang="ta" rows={6} {...register(`policies.${key}.ta`)} />
+                <Textarea
+                  name={`policies.${key}.en`}
+                  label="English text / guidelines"
+                  rows={6}
+                  placeholder={`Write the ${label.toLowerCase()} in English...`}
+                  {...register(`policies.${key}.en`)}
+                />
+                <Textarea
+                  name={`policies.${key}.ta`}
+                  label="Tamil text / guidelines"
+                  lang="ta"
+                  rows={6}
+                  placeholder={`${label} விதிகளை தமிழில் எழுதவும்...`}
+                  {...register(`policies.${key}.ta`)}
+                />
               </div>
             </div>
           ))}

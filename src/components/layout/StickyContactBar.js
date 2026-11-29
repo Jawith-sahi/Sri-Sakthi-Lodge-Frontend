@@ -2,12 +2,16 @@ import { getTranslations } from "next-intl/server";
 import { MessageCircle, Phone } from "lucide-react";
 import { BookNowButton } from "@/components/ui/LuxuryButtons";
 import { getPrimaryPhone, getWhatsAppUrl } from "@/config/lodge";
+import { loadContent } from "@/lib/content";
 
 /** Phone-only bottom luxury bar: Call / WhatsApp / Book Now. Hidden from tablet width up and when printing. */
 export async function StickyContactBar() {
-  const t = await getTranslations("nav");
-  const phone = getPrimaryPhone();
-  const whatsappUrl = getWhatsAppUrl();
+  const [t, content] = await Promise.all([
+    getTranslations("nav"),
+    loadContent(),
+  ]);
+  const phone = getPrimaryPhone(content);
+  const whatsappUrl = getWhatsAppUrl(content);
 
   return (
     <div

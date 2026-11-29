@@ -3,10 +3,11 @@ import { Lock, Mail, MapPin, MessageCircle, Phone, Sparkles } from "lucide-react
 import { Link } from "@/i18n/navigation";
 import { BrandMark } from "@/components/layout/BrandMark";
 import { POLICY_LINKS, PUBLIC_NAV } from "@/constants/nav";
-import { getAddressLine, getDirectionsUrl, getPublicPhones, getValidMapsUrl, getWhatsAppDisplay, getWhatsAppUrl, lodge } from "@/config/lodge";
+import { getAddressLine, getDirectionsUrl, getLodgeEmail, getPublicPhones, getValidMapsUrl, getWhatsAppDisplay, getWhatsAppUrl, lodge } from "@/config/lodge";
 import { settle } from "@/lib/api/client";
 import { getRooms } from "@/lib/api/rooms.api";
 import { getAttractions } from "@/lib/api/attractions.api";
+import { loadContent } from "@/lib/content";
 import { pick } from "@/lib/utils/localize";
 
 const FALLBACK_ROOMS = [
@@ -17,16 +18,19 @@ const FALLBACK_ROOMS = [
 
 export async function Footer() {
   const locale = await getLocale();
-  const [t, tNav, { data: liveRooms }, { data: liveAttractions }] = await Promise.all([
+  const [t, tNav, { data: liveRooms }, { data: liveAttractions }, content] = await Promise.all([
     getTranslations("footer"),
     getTranslations("nav"),
     settle(getRooms()),
     settle(getAttractions()),
+    loadContent(),
   ]);
-  const phones = getPublicPhones();
-  const whatsappUrl = getWhatsAppUrl();
-  const whatsappDisplay = getWhatsAppDisplay();
-  const directionsUrl = getDirectionsUrl();
+  const phones = getPublicPhones(content);
+  const whatsappUrl = getWhatsAppUrl(content);
+  const whatsappDisplay = getWhatsAppDisplay(content);
+  const directionsUrl = getDirectionsUrl(content);
+  const lodgeEmail = getLodgeEmail(content);
+  const addressLine = getAddressLine(content);
 
   const validLiveRooms = (liveRooms || []).filter((r) => r.isActive !== false && !r.isDeleted);
   const roomsList = validLiveRooms.length > 0 ? validLiveRooms.slice(0, 10) : FALLBACK_ROOMS;
@@ -45,7 +49,7 @@ export async function Footer() {
           <p className="mt-5 max-w-sm text-sm font-light leading-relaxed text-primary-200/90">{t("tagline")}</p>
           <p className="mt-5 flex items-start gap-2.5 text-sm font-light text-primary-200/80">
             <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent-400" aria-hidden="true" />
-            <span>{getAddressLine()}</span>
+            <span>{addressLine}</span>
           </p>
           <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-accent-400/30 bg-primary-900/40 px-3.5 py-1 text-xs text-accent-300 shadow-xs">
             <Sparkles className="h-3 w-3 text-accent-400 shrink-0" />
@@ -125,11 +129,11 @@ export async function Footer() {
                 </a>
               </li>
             ))}
-            {lodge.email ? (
+            {lodgeEmail ? (
               <li>
-                <a href={`mailto:${lodge.email}`} className={`${linkClass} inline-flex items-center gap-2`}>
+                <a href={`mailto:${lodgeEmail}`} className={`${linkClass} inline-flex items-center gap-2`}>
                   <Mail className="h-4 w-4 text-accent-400 shrink-0" aria-hidden="true" />
-                  <span>{lodge.email}</span>
+                  <span>{lodgeEmail}</span>
                 </a>
               </li>
             ) : null}

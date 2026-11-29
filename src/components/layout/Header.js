@@ -6,11 +6,15 @@ import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { Link } from "@/i18n/navigation";
 import { getPrimaryPhone, getWhatsAppUrl } from "@/config/lodge";
+import { loadContent } from "@/lib/content";
 
 export async function Header() {
-  const t = await getTranslations("nav");
-  const phone = getPrimaryPhone();
-  const whatsappUrl = getWhatsAppUrl();
+  const [t, content] = await Promise.all([
+    getTranslations("nav"),
+    loadContent(),
+  ]);
+  const phone = getPrimaryPhone(content);
+  const whatsappUrl = getWhatsAppUrl(content);
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-[#1C4675] bg-[#102B50] text-white shadow-lg transition-all overflow-x-clip">
