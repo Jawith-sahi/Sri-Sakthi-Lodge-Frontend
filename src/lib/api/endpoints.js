@@ -161,11 +161,12 @@ export const endpoints = {
     export: p("/admin/reports/export"),
   },
 
-  // ---- Staff management (owner) ----
+  // ---- Staff / User management ----
   staff: {
     list: p("/admin/staff"),
     create: p("/admin/staff"),
     update: (id) => p(`/admin/staff/${enc(id)}`),
+    delete: (id) => p(`/admin/staff/${enc(id)}`),
   },
 };
 

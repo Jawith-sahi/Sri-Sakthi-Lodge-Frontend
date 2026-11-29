@@ -86,7 +86,8 @@ export function AdminProvider({ children }) {
     }
   }, [router]);
 
-  const value = useMemo(() => ({ user, isOwner: user?.role === "owner", logout }), [user, logout]);
+  // All authenticated admin users have full access to all modules (role concept removed)
+  const value = useMemo(() => ({ user, isOwner: true, logout }), [user, logout]);
 
   if (!ready) {
     return (

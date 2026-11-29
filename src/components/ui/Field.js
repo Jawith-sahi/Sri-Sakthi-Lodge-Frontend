@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import { FieldError } from "@/components/ui/FieldError";
 
@@ -35,24 +37,51 @@ export function Field({ name, label, hint, error, required, optionalText, classN
   );
 }
 
-export function Input({ name, label, hint, error, required, optionalText, className, wrapperClassName, ref, ...props }) {
+export function Input({ name, label, hint, error, required, optionalText, className, wrapperClassName, type = "text", ref, ...props }) {
+  const [showPassword, setShowPassword] = useState(false);
+  const isPassword = type === "password";
+  const actualType = isPassword ? (showPassword ? "text" : "password") : type;
+
   return (
     <Field name={name} label={label} hint={hint} error={error} required={required} optionalText={optionalText} className={wrapperClassName}>
       {(id, describe) => (
-        <input
-          id={id}
-          name={name}
-          ref={ref}
-          suppressHydrationWarning
-          aria-invalid={error ? true : undefined}
-          aria-describedby={describe}
-          aria-required={required || undefined}
-          className={cn(CONTROL, error ? "border-danger-600" : "border-line", className)}
-          {...props}
-        />
+        <div className="relative w-full">
+          <input
+            id={id}
+            name={name}
+            ref={ref}
+            type={actualType}
+            suppressHydrationWarning
+            aria-invalid={error ? true : undefined}
+            aria-describedby={describe}
+            aria-required={required || undefined}
+            className={cn(CONTROL, isPassword ? "pr-11" : "", error ? "border-danger-600" : "border-line", className)}
+            {...props}
+          />
+          {isPassword ? (
+            <button
+              type="button"
+              tabIndex={-1}
+              onClick={() => setShowPassword((prev) => !prev)}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-[#102B50] dark:hover:text-white transition-colors rounded-lg focus:outline-none"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              title={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? (
+                <EyeOff className="h-5 w-5" aria-hidden="true" />
+              ) : (
+                <Eye className="h-5 w-5" aria-hidden="true" />
+              )}
+            </button>
+          ) : null}
+        </div>
       )}
     </Field>
   );
+}
+
+export function PasswordInput(props) {
+  return <Input type="password" {...props} />;
 }
 
 export function Textarea({ name, label, hint, error, required, optionalText, className, wrapperClassName, rows = 4, ref, ...props }) {

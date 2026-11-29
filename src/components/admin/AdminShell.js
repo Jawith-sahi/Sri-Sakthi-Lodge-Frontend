@@ -202,11 +202,9 @@ export function AdminShell({ children }) {
                 {(user?.name || "A")[0].toUpperCase()}
               </div>
               <span className="hidden sm:inline font-semibold">{user?.name || "Account"}</span>
-              {user?.role ? (
-                <span className="rounded-full bg-accent-50 border border-accent-300/30 px-2 py-0.5 text-xs font-semibold capitalize text-accent-700">
-                  {user.role}
-                </span>
-              ) : null}
+              <span className="rounded-full bg-accent-50 border border-accent-300/30 px-2 py-0.5 text-xs font-semibold text-accent-700">
+                Admin
+              </span>
               <ChevronDown className="h-4 w-4 text-muted" aria-hidden="true" />
             </button>
             {profileOpen ? (

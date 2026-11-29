@@ -150,6 +150,12 @@ export const blockedDateSchema = z
 export const staffSchema = z.object({
   name: requiredText(2, 100),
   username: requiredText(3, 50),
-  role: z.enum(["owner", "staff"]),
+  role: z.string().optional().default("owner"),
   password: z.string().min(8, "validation.passwordShort"),
+});
+
+export const editStaffSchema = z.object({
+  name: requiredText(2, 100),
+  username: requiredText(3, 50),
+  password: z.string().min(8, "validation.passwordShort").optional().or(z.literal("")),
 });

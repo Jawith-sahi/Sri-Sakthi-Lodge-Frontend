@@ -1,7 +1,7 @@
 import { apiRequest, toPaged } from "@/lib/api/client";
 import { endpoints } from "@/lib/api/endpoints";
 
-// Staff management (owner only). The BACKEND enforces the owner role.
+// User / Staff management
 
 export async function listStaff() {
   return toPaged(await apiRequest(endpoints.staff.list)).items;
@@ -12,5 +12,9 @@ export async function createStaff(data) {
 }
 
 export async function updateStaff(id, patch) {
-  return apiRequest(endpoints.staff.update(id), { method: "PATCH", body: patch });
+  return apiRequest(endpoints.staff.update(id), { method: "PUT", body: patch });
+}
+
+export async function deleteStaff(id) {
+  return apiRequest(endpoints.staff.delete(id), { method: "DELETE" });
 }
