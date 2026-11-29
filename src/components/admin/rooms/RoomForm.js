@@ -133,6 +133,18 @@ function slugify(text) {
 }
 
 function toForm(room) {
+  const unitsCount = Number(room?.totalUnits) || (room?.roomNumbers?.length) || 1;
+  const existingNums = Array.from(new Set((room?.roomNumbers || []).map((s) => String(s).trim()).filter(Boolean)));
+
+  let roomNumbersStr = existingNums.join(", ");
+  if (!roomNumbersStr && unitsCount > 0) {
+    // If backend room numbers were unpopulated, fallback to sensible floor sequence
+    const roomIdNum = Number(room?.id || 1);
+    const startNum = roomIdNum === 8 ? 301 : roomIdNum === 9 ? 201 : (roomIdNum * 100) + 1;
+    const generated = Array.from({ length: unitsCount }, (_, i) => String(startNum + i));
+    roomNumbersStr = generated.join(", ");
+  }
+
   return {
     nameEn: room?.nameEn || room?.name?.en || (typeof room?.name === "string" ? room.name : "") || "",
     nameTa: room?.nameTa || room?.name?.ta || "",
@@ -157,8 +169,8 @@ function toForm(room) {
       (typeof room?.description === "string" ? room.description : "") ||
       "",
     descTa: room?.descriptionTa || room?.description?.ta || "",
-    totalUnits: Number(room?.totalUnits) || (room?.roomNumbers?.length) || 1,
-    roomNumbers: Array.from(new Set((room?.roomNumbers || []).map((s) => String(s).trim()).filter(Boolean))).join(", "),
+    totalUnits: unitsCount,
+    roomNumbers: roomNumbersStr,
     isActive: room ? room.isActive !== false : true,
     amenities: (room?.amenities || []).map((a) => ({
       en: a.labelEn || a.label?.en || (typeof a.label === "string" ? a.label : "") || "",

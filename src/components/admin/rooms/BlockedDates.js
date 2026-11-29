@@ -376,29 +376,29 @@ export function BlockedDates({
             </div>
           </div>
 
-          {uniqueRoomNumbers.length > 0 ? (
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              {/* Option to block entire category if desired */}
-              <button
-                type="button"
-                onClick={handleToggleBlockAllUnits}
-                className={cn(
-                  "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-all cursor-pointer",
-                  blockAllUnits
-                    ? "bg-amber-600 text-white border-amber-600 shadow-sm font-semibold"
-                    : "bg-white text-slate-700 border-slate-300 hover:border-slate-400 hover:bg-slate-50"
-                )}
-              >
-                {blockAllUnits ? (
-                  <Check className="h-3.5 w-3.5 stroke-[2.5]" aria-hidden="true" />
-                ) : (
-                  <Square className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                )}
-                <span>Entire Category (All Units)</span>
-              </button>
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            {/* Option to block entire category */}
+            <button
+              type="button"
+              onClick={handleToggleBlockAllUnits}
+              className={cn(
+                "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-all cursor-pointer",
+                blockAllUnits
+                  ? "bg-amber-600 text-white border-amber-600 shadow-sm font-semibold ring-2 ring-amber-300"
+                  : "bg-white text-slate-700 border-slate-300 hover:border-slate-400 hover:bg-slate-50"
+              )}
+            >
+              {blockAllUnits ? (
+                <Check className="h-3.5 w-3.5 stroke-[2.5]" aria-hidden="true" />
+              ) : (
+                <Square className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+              )}
+              <span>Entire Category (All Units)</span>
+            </button>
 
-              {/* Physical Room Number Pills */}
-              {uniqueRoomNumbers.map((num) => {
+            {/* Physical Room Number Pills */}
+            {uniqueRoomNumbers.length > 0 ? (
+              uniqueRoomNumbers.map((num) => {
                 const isSelected = selectedRooms.includes(num);
                 return (
                   <button
@@ -408,7 +408,7 @@ export function BlockedDates({
                     className={cn(
                       "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-medium border transition-all cursor-pointer",
                       isSelected
-                        ? "bg-primary-900 text-white border-primary-900 shadow-sm font-bold"
+                        ? "bg-primary-900 text-white border-primary-900 shadow-sm font-bold ring-2 ring-primary-400"
                         : "bg-white text-slate-800 border-slate-300 hover:border-primary-400 hover:bg-slate-50"
                     )}
                   >
@@ -420,12 +420,13 @@ export function BlockedDates({
                     <span>Room {num}</span>
                   </button>
                 );
-              })}
-            </div>
-          ) : (
-            <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-              No physical room numbers defined yet for this room type. Please enter room numbers above
-              (e.g., 401, 402...) to block specific units.
+              })
+            ) : null}
+          </div>
+
+          {uniqueRoomNumbers.length === 0 && (
+            <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-800">
+              No physical room numbers defined yet. You can block the <strong>Entire Category</strong> above, or enter room numbers above (e.g., 301, 302...) to block specific units.
             </div>
           )}
 

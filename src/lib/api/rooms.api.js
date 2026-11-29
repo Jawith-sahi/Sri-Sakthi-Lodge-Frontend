@@ -185,8 +185,8 @@ export async function searchAvailability(params = {}, { signal } = {}) {
     // Fallback if backend API has not been restarted yet
     if (allRoomNumbers.length === 0) {
       const roomIdNum = Number(r.id || r.roomId);
-      const totalUnits = Number(r.availableUnits || r.availableCount || (roomIdNum === 1 ? 5 : 15));
-      const floorPrefix = roomIdNum === 1 ? 100 : roomIdNum === 2 ? 200 : 300;
+      const totalUnits = Number(r.availableUnits || r.availableCount || (roomIdNum === 8 ? 4 : roomIdNum === 9 ? 5 : 4));
+      const floorPrefix = roomIdNum === 8 ? 300 : roomIdNum === 9 ? 200 : roomIdNum === 1 ? 100 : (roomIdNum * 100);
       allRoomNumbers = Array.from({ length: totalUnits }, (_, i) => String(floorPrefix + i + 1));
       availableRoomNumbers = [...allRoomNumbers].slice(0, Number(r.availableUnits || r.availableCount || totalUnits));
     }

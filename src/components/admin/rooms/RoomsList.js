@@ -103,7 +103,17 @@ export function RoomsList() {
           ? raw.split(",").map((s) => s.trim()).filter(Boolean)
           : [];
         if (!nums || nums.length === 0) {
-          return <span className="text-xs text-muted">None</span>;
+          return (
+            <Link
+              href="/admin/rooms/edit"
+              onClick={() => {
+                if (typeof window !== "undefined") sessionStorage.setItem("admin_edit_room_key", String(r.id));
+              }}
+              className="inline-flex items-center text-xs text-amber-700 bg-amber-50 hover:bg-amber-100 px-2 py-0.5 rounded border border-amber-200 transition-colors cursor-pointer"
+            >
+              + Set Room Numbers
+            </Link>
+          );
         }
         return (
           <div className="flex flex-wrap items-center gap-1 max-w-[220px]">
