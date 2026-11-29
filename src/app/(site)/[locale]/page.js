@@ -166,7 +166,7 @@ export default async function HomePage({ params }) {
       {/* Attractions */}
       <Section labelledBy="attractions-title">
         <SectionHeading id="attractions-title" title={t("attractionsTitle")} subtitle={t("attractionsSubtitle")} />
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
           {attractions.items.slice(0, 6).map((a) => (
             <li key={a.id}>
               <AttractionCard attraction={a} />

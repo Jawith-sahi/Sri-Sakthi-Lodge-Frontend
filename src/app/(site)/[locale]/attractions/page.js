@@ -26,7 +26,7 @@ export default async function AttractionsPage({ params }) {
       <PageHeader title={t("heading")} subtitle={t("intro")} />
       <Breadcrumbs items={[{ name: tNav("home"), href: "/" }, { name: tNav("attractions") }]} />
       <Section>
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
           {items.map((a) => (
             <li key={a.id}>
               <AttractionCard attraction={a} />

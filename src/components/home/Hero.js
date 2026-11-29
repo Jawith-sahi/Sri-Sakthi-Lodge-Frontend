@@ -63,43 +63,43 @@ export async function Hero({ imageUrl }) {
           <AvailabilityForm variant="horizontal" />
         </div>
 
-        {/* Micro-Highlight Badges in Light Ribbon as in Reference Image 1 */}
-        <div className="mt-6 rounded-2xl bg-white/95 backdrop-blur-md p-4 shadow-lg border border-[#D0DEEC] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 text-primary-900">
-          <div className="flex items-center gap-3 px-2">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E4C987]/20 border border-[#C6A052]/30 text-[#C6A052]">
-              <span className="text-base font-bold">🛏</span>
+        {/* Micro-Highlight Badges: Horizontal scrollable ribbon on mobile, 4-col grid on desktop */}
+        <div className="mt-6 rounded-2xl bg-white/95 backdrop-blur-md p-2.5 sm:p-4 shadow-lg border border-[#D0DEEC] flex overflow-x-auto gap-2.5 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-4 text-primary-900 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x">
+          <div className="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-slate-50/70 border border-slate-200/50 sm:border-none sm:bg-transparent sm:px-2 sm:py-0 shrink-0 snap-start min-w-[160px] sm:min-w-0">
+            <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full bg-[#E4C987]/20 border border-[#C6A052]/30 text-[#C6A052]">
+              <span className="text-sm sm:text-base font-bold">🛏</span>
             </div>
-            <div>
+            <div className="whitespace-nowrap sm:whitespace-normal">
               <p className="text-xs font-bold text-primary-950">Premium Rooms</p>
               <p className="text-[0.7rem] text-muted">for Your Comfort</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 px-2">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E4C987]/20 border border-[#C6A052]/30 text-[#C6A052]">
-              <span className="text-base font-bold">💎</span>
+          <div className="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-slate-50/70 border border-slate-200/50 sm:border-none sm:bg-transparent sm:px-2 sm:py-0 shrink-0 snap-start min-w-[160px] sm:min-w-0">
+            <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full bg-[#E4C987]/20 border border-[#C6A052]/30 text-[#C6A052]">
+              <span className="text-sm sm:text-base font-bold">💎</span>
             </div>
-            <div>
+            <div className="whitespace-nowrap sm:whitespace-normal">
               <p className="text-xs font-bold text-primary-950">Excellent Service</p>
               <p className="text-[0.7rem] text-muted">Always</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 px-2">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E4C987]/20 border border-[#C6A052]/30 text-[#C6A052]">
-              <span className="text-base font-bold">📍</span>
+          <div className="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-slate-50/70 border border-slate-200/50 sm:border-none sm:bg-transparent sm:px-2 sm:py-0 shrink-0 snap-start min-w-[160px] sm:min-w-0">
+            <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full bg-[#E4C987]/20 border border-[#C6A052]/30 text-[#C6A052]">
+              <span className="text-sm sm:text-base font-bold">📍</span>
             </div>
-            <div>
+            <div className="whitespace-nowrap sm:whitespace-normal">
               <p className="text-xs font-bold text-primary-950">Prime Location</p>
               <p className="text-[0.7rem] text-muted">Near Tourist Spots</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 px-2">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E4C987]/20 border border-[#C6A052]/30 text-[#C6A052]">
-              <span className="text-base font-bold">🎧</span>
+          <div className="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-slate-50/70 border border-slate-200/50 sm:border-none sm:bg-transparent sm:px-2 sm:py-0 shrink-0 snap-start min-w-[160px] sm:min-w-0">
+            <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full bg-[#E4C987]/20 border border-[#C6A052]/30 text-[#C6A052]">
+              <span className="text-sm sm:text-base font-bold">🎧</span>
             </div>
-            <div>
+            <div className="whitespace-nowrap sm:whitespace-normal">
               <p className="text-xs font-bold text-primary-950">24/7 Support</p>
               <p className="text-[0.7rem] text-muted">For Your Ease</p>
             </div>
