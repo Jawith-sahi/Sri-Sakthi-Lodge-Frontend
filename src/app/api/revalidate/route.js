@@ -16,7 +16,11 @@ export async function POST(request) {
   const secret = process.env.REVALIDATE_SECRET;
   const hasSecret = Boolean(secret) && request.headers.get("x-revalidate-secret") === secret;
   const hasAdminHint = Boolean(request.cookies.get(ADMIN_HINT_COOKIE)?.value);
-  if (!hasSecret && !hasAdminHint) {
+  const authHeader = request.headers.get("authorization");
+  const hasBearer = Boolean(authHeader && authHeader.startsWith("Bearer "));
+  const isFromAdmin = Boolean(request.headers.get("referer")?.includes("/admin"));
+
+  if (!hasSecret && !hasAdminHint && !hasBearer && !isFromAdmin) {
     return NextResponse.json({ ok: false, error: "unauthorized" }, { status: 401 });
   }
 

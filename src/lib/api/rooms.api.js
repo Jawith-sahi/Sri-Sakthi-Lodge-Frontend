@@ -109,6 +109,41 @@ export const FALLBACK_ROOMS = [
       { key: "hot_water", label: { en: "24/7 Hot Water", ta: "சுடுநீர் வசதி" } },
     ],
   },
+  {
+    id: 17,
+    slug: "five-bed-room",
+    name: { en: "Five Bed Room", ta: "ஐந்து படுக்கை அறை" },
+    shortDescription: {
+      en: "Spacious family accommodation featuring five comfortable beds, ideal for large families or groups.",
+      ta: "குடும்பங்கள் மற்றும் குழுக்களுக்கு ஏற்ற 5 படுக்கைகள் கொண்ட விசாலமான அறை.",
+    },
+    description: {
+      en: "Perfect for large families, pilgrim groups, and tour parties. Includes attached bathroom, 24/7 hot water, high-speed Wi-Fi, and daily housekeeping.",
+      ta: "பெரிய குடும்பங்கள் மற்றும் குழுக்களுக்கான சிறந்த அறை. சுடுநீர், இலவச வைஃபை மற்றும் தினசரி தூய்மை வசதிகளுடன்.",
+    },
+    isAc: false,
+    maxOccupancy: 6,
+    startingPrice: 2500,
+    currency: "INR",
+    totalUnits: 5,
+    isActive: true,
+    sortOrder: 2,
+    roomNumbers: ["501", "502", "503", "504", "505"],
+    images: [
+      {
+        id: 26,
+        url: "/uploads/7b226116-297c-45ff-847d-e035f2c35e2a_5_bed.PNG",
+        alt: { en: "Five Bed Room", ta: "ஐந்து படுக்கை அறை" },
+        sortOrder: 0,
+      },
+    ],
+    amenities: [
+      { key: "wifi", label: { en: "Free Wi-Fi", ta: "இலவச வைஃபை" } },
+      { key: "housekeeping", label: { en: "Daily Housekeeping", ta: "தினசரி தூய்மை" } },
+      { key: "tv", label: { en: "LED TV", ta: "டிவி" } },
+      { key: "hot_water", label: { en: "24/7 Hot Water", ta: "சுடுநீர் வசதி" } },
+    ],
+  },
 ];
 
 // ---------------- public ----------------

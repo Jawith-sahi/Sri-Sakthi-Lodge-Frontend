@@ -30,6 +30,8 @@ export async function generateMetadata({ params }) {
   return buildMetadata({ locale, path: "/", title: { absolute: t("title") }, description: t("description") });
 }
 
+export const revalidate = 15;
+
 export default async function HomePage({ params }) {
   const { locale } = await params;
   setRequestLocale(locale);

@@ -10,12 +10,9 @@ import { getAttractions } from "@/lib/api/attractions.api";
 import { pick } from "@/lib/utils/localize";
 
 const FALLBACK_ROOMS = [
-  { slug: "single-bed", name: { en: "Single Bed", ta: "ஒற்றை படுக்கை" } },
-  { slug: "double-bed", name: { en: "Double Bed", ta: "இரட்டை படுக்கை" } },
-  { slug: "standard-ac", name: { en: "Standard A/C", ta: "ஸ்டாண்டர்டு ஏசி" } },
-  { slug: "three-bed-room", name: { en: "Three Bed Room", ta: "மூன்று படுக்கை அறை" } },
+  { slug: "single-bed-room", name: { en: "Single Bed Room", ta: "ஒற்றை படுக்கை அறை" } },
+  { slug: "double-bed-room", name: { en: "Double Bed Room", ta: "இரட்டை படுக்கை அறை" } },
   { slug: "five-bed-room", name: { en: "Five Bed Room", ta: "ஐந்து படுக்கை அறை" } },
-  { slug: "ac-suite-room", name: { en: "A/C Suite Room", ta: "ஏசி சூட் அறை" } },
 ];
 
 export async function Footer() {
