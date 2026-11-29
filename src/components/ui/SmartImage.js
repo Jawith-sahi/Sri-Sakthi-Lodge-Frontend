@@ -39,6 +39,8 @@ export function SmartImage({
   }
 
   const [currentSrc, setCurrentSrc] = useState(source);
+  const [triedApi, setTriedApi] = useState(false);
+  const [triedBundled, setTriedBundled] = useState(false);
   const [hasError, setHasError] = useState(false);
 
   useEffect(() => {
@@ -47,6 +49,8 @@ export function SmartImage({
       s = s.substring(s.indexOf("/uploads/"));
     }
     setCurrentSrc(s);
+    setTriedApi(false);
+    setTriedBundled(false);
     setHasError(false);
   }, [src, fallbackSrc]);
 
@@ -62,6 +66,33 @@ export function SmartImage({
     isUpload ||
     (isAbsolute && !hostAllowed(activeSrc));
 
+  const handleError = () => {
+    // 1. If relative /uploads/ failed on Vercel, try fetching directly from backend API domain
+    if (typeof currentSrc === "string" && currentSrc.startsWith("/uploads/") && env.apiBaseUrl && !triedApi) {
+      setTriedApi(true);
+      setCurrentSrc(`${env.apiBaseUrl.replace(/\/+$/, "")}${currentSrc}`);
+      return;
+    }
+
+    // 2. If still failed, fall back to matching bundled room photos before showing svg placeholder
+    if (!triedBundled) {
+      setTriedBundled(true);
+      const str = ((typeof src === "string" ? src : "") + " " + (typeof alt === "string" ? alt : "")).toLowerCase();
+      if (str.includes("double") || str.includes("2 bed")) {
+        setCurrentSrc("/uploads/22b98666-6742-4733-b7d2-ffee98102a37_2 bed.jpeg");
+        return;
+      }
+      setCurrentSrc("/uploads/221e2a50-e06a-46e9-adc0-781413bd7f5d_1 bed.jpeg");
+      return;
+    }
+
+    // 3. Final fallback
+    if (!hasError) {
+      setHasError(true);
+      setCurrentSrc(fallbackSrc);
+    }
+  };
+
   return (
     <Image
       src={activeSrc}
@@ -69,12 +100,7 @@ export function SmartImage({
       priority={priority}
       sizes={sizes}
       unoptimized={unoptimized}
-      onError={() => {
-        if (!hasError) {
-          setHasError(true);
-          setCurrentSrc(fallbackSrc);
-        }
-      }}
+      onError={handleError}
       {...props}
     />
   );
