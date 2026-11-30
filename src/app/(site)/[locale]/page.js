@@ -185,9 +185,9 @@ export default async function HomePage({ params }) {
         <SectionHeading id="reviews-title" title={t("reviewsTitle")} />
         {reviews.length ? (
           <>
-            <ul className="grid gap-6 md:grid-cols-3">
+            <ul className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3">
               {reviews.slice(0, 3).map((review) => (
-                <li key={review.id}>
+                <li key={review.id} className="h-full">
                   <ReviewCard review={review} />
                 </li>
               ))}

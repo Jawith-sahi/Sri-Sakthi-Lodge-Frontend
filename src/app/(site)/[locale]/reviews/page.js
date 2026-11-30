@@ -39,9 +39,9 @@ export default async function ReviewsPage({ params, searchParams }) {
       <Breadcrumbs items={[{ name: tNav("home"), href: "/" }, { name: t("heading") }]} />
       <Section>
         {reviews?.length ? (
-          <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
             {reviews.map((review) => (
-              <li key={review.id}>
+              <li key={review.id} className="h-full">
                 <ReviewCard review={review} />
               </li>
             ))}
