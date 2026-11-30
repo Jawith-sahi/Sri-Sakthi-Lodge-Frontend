@@ -105,9 +105,18 @@ export function NavLinks({ orientation = "horizontal", onNavigate }) {
   const isTamil = locale === "ta";
 
   return (
-    <ul className="flex items-center gap-0.5 xl:gap-1 2xl:gap-2 shrink-0 select-none">
+    <ul className="flex items-center gap-0.5 xl:gap-0.5 2xl:gap-1.5 shrink-0 select-none">
       {PUBLIC_NAV.map((item) => {
         const active = isActive(item.href);
+        const label =
+          item.key === "attractions" && !isTamil ? (
+            <>
+              <span className="hidden 2xl:inline">Nearby </span>Attractions
+            </>
+          ) : (
+            t(item.key)
+          );
+
         return (
           <li key={item.key} className="shrink-0">
             <Link
@@ -117,15 +126,15 @@ export function NavLinks({ orientation = "horizontal", onNavigate }) {
               className={cn(
                 "inline-flex items-center justify-center transition-all duration-150 font-medium whitespace-nowrap text-center rounded-full leading-none",
                 isTamil
-                  ? "px-2 py-1.5 text-[11px] xl:px-2.5 xl:py-1.5 xl:text-xs 2xl:px-3 2xl:py-2 2xl:text-[13px] tracking-normal"
-                  : "px-2 py-1.5 text-xs xl:px-2.5 xl:py-1.5 xl:text-[13px] 2xl:px-3.5 2xl:py-2 2xl:text-sm tracking-wide",
+                  ? "px-1.5 py-1 text-[11px] xl:px-2 xl:py-1 xl:text-[11.5px] 2xl:px-3 2xl:py-1.5 2xl:text-[13px] tracking-normal"
+                  : "px-1.5 py-1 text-xs xl:px-2 xl:py-1 xl:text-[12px] 2xl:px-3 2xl:py-1.5 2xl:text-[13.5px] tracking-wide",
                 active
                   ? "bg-gradient-to-r from-[#C6A052] to-[#E4C987] text-[#102B50] font-bold shadow-md shadow-[#C6A052]/20"
                   : "text-slate-100 hover:text-[#E4C987] hover:bg-white/5 active:bg-white/10"
               )}
             >
               <span className="relative drop-shadow-xs leading-none py-0.5">
-                {t(item.key)}
+                {label}
               </span>
             </Link>
           </li>

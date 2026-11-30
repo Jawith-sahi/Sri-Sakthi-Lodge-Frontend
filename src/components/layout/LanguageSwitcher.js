@@ -24,7 +24,7 @@ export function LanguageSwitcher({ className }) {
       role="group"
       aria-label={t("language")}
       className={cn(
-        "h-8.5 xl:h-9.5 items-center rounded-full border border-[#C6A052]/50 bg-[#0B1E38]/90 p-0.5 shadow-[0_2px_10px_rgba(0,0,0,0.3)] backdrop-blur-md select-none transition-all duration-300 shrink-0",
+        "h-8 xl:h-8.5 2xl:h-9.5 items-center rounded-full border border-[#C6A052]/50 bg-[#0B1E38]/90 p-0.5 shadow-[0_2px_10px_rgba(0,0,0,0.3)] backdrop-blur-md select-none transition-all duration-300 shrink-0",
         className?.includes("hidden") ? "" : "inline-flex",
         className
       )}
@@ -57,7 +57,7 @@ export function LanguageSwitcher({ className }) {
               });
             }}
             className={cn(
-              "relative inline-flex h-7 xl:h-8 items-center justify-center rounded-full px-2.5 xl:px-3 text-[11px] xl:text-xs tracking-wide transition-all duration-200 ease-out whitespace-nowrap leading-none",
+              "relative inline-flex h-6.5 xl:h-7 2xl:h-8 items-center justify-center rounded-full px-2 xl:px-2.5 2xl:px-3 text-[10.5px] xl:text-[11px] 2xl:text-xs tracking-wide transition-all duration-200 ease-out whitespace-nowrap leading-none",
               active
                 ? "bg-gradient-to-r from-[#C6A052] via-[#F3DE9E] to-[#C6A052] font-black text-[#102B50] shadow-[0_2px_10px_rgba(198,160,82,0.45)] hover:brightness-105"
                 : "font-semibold text-[#E4C987]/80 hover:bg-[#C6A052]/20 hover:text-white"
