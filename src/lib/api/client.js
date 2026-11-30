@@ -85,7 +85,7 @@ function normaliseErrorBody(body) {
 let tokenProvider = () => {
   if (typeof window !== "undefined") {
     try {
-      return sessionStorage.getItem("sri_sakthi_token") || null;
+      return localStorage.getItem("sri_sakthi_token") || sessionStorage.getItem("sri_sakthi_token") || null;
     } catch {
       return null;
     }
@@ -93,11 +93,20 @@ let tokenProvider = () => {
   return null;
 };
 
+export function getAccessToken() {
+  return tokenProvider();
+}
+
 export function setAccessToken(token) {
   if (typeof window !== "undefined") {
     try {
-      if (token) sessionStorage.setItem("sri_sakthi_token", token);
-      else sessionStorage.removeItem("sri_sakthi_token");
+      if (token) {
+        localStorage.setItem("sri_sakthi_token", token);
+        sessionStorage.setItem("sri_sakthi_token", token);
+      } else {
+        localStorage.removeItem("sri_sakthi_token");
+        sessionStorage.removeItem("sri_sakthi_token");
+      }
     } catch {
       /* ignore */
     }
@@ -108,11 +117,46 @@ export function clearAccessToken() {
   setAccessToken(null);
 }
 
+export function getRefreshToken() {
+  if (typeof window !== "undefined") {
+    try {
+      return localStorage.getItem("sri_sakthi_refresh_token") || sessionStorage.getItem("sri_sakthi_refresh_token") || null;
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+export function setRefreshToken(token) {
+  if (typeof window !== "undefined") {
+    try {
+      if (token) {
+        localStorage.setItem("sri_sakthi_refresh_token", token);
+        sessionStorage.setItem("sri_sakthi_refresh_token", token);
+      } else {
+        localStorage.removeItem("sri_sakthi_refresh_token");
+        sessionStorage.removeItem("sri_sakthi_refresh_token");
+      }
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
+export function clearRefreshToken() {
+  setRefreshToken(null);
+}
+
 /** Optional: if the backend uses custom bearer token provider, register a getter. */
 export function setAccessTokenProvider(fn) {
   tokenProvider = typeof fn === "function" ? fn : () => {
     if (typeof window !== "undefined") {
-      try { return sessionStorage.getItem("sri_sakthi_token") || null; } catch { return null; }
+      try {
+        return localStorage.getItem("sri_sakthi_token") || sessionStorage.getItem("sri_sakthi_token") || null;
+      } catch {
+        return null;
+      }
     }
     return null;
   };
@@ -126,24 +170,31 @@ export function setUnauthorizedHandler(fn) {
 
 // ── Silent Token Refresh ─────────────────────────────────────────────────────
 // When a 401 is received for an authenticated request, attempt one silent
-// token refresh using the HttpOnly RefreshToken cookie.  If refresh succeeds,
-// retry the original request with the new token.  If refresh also fails,
-// clear local state and redirect to login.
+// token refresh using the HttpOnly RefreshToken cookie AND fallback payload.
+// If refresh succeeds, retry the original request with the new token.
+// If refresh also fails, clear local state and redirect to login.
 let _refreshPromise = null; // deduplicate concurrent refresh attempts
 
 async function _silentRefresh(base) {
   if (!_refreshPromise) {
+    const storedRefreshToken = getRefreshToken();
     _refreshPromise = fetch(`${base}/api/v1/auth/refresh`, {
       method: "POST",
       credentials: "include",
       cache: "no-store",
-      headers: { Accept: "application/json" },
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        ...(storedRefreshToken ? { "X-Refresh-Token": storedRefreshToken } : {}),
+      },
+      body: storedRefreshToken ? JSON.stringify({ refreshToken: storedRefreshToken }) : undefined,
     })
       .then(async (res) => {
         if (!res.ok) return null;
         const data = await res.json().catch(() => null);
         const newToken = data?.accessToken || data?.token || null;
         if (newToken) setAccessToken(newToken);
+        if (data?.refreshToken) setRefreshToken(data.refreshToken);
         return newToken;
       })
       .catch(() => null)
@@ -297,6 +348,7 @@ async function _apiRequestInner(path, options, isRetry) {
       }
       // Refresh failed or already retried — clear token and redirect to login
       clearAccessToken();
+      clearRefreshToken();
       if (auth && unauthorizedHandler) unauthorizedHandler(error);
     }
     throw error;

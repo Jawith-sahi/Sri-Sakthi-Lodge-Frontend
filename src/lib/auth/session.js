@@ -5,7 +5,8 @@ import { ADMIN_HINT_COOKIE } from "@/constants/auth";
 
 export function setAdminHint() {
   if (typeof document === "undefined") return;
-  document.cookie = `${ADMIN_HINT_COOKIE}=1; path=/; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}; max-age=${60 * 60 * 12}`;
+  // 30 days max-age to match the 30-day backend refresh token lifetime
+  document.cookie = `${ADMIN_HINT_COOKIE}=1; path=/; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}; max-age=${60 * 60 * 24 * 30}`;
 }
 
 export function clearAdminHint() {
