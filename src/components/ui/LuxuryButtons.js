@@ -56,18 +56,18 @@ export function BookNowButton({
     </>
   );
 
-  if (onClick || !href) {
+  if (href) {
     return (
-      <button type="button" onClick={onClick} className={sharedClasses} {...props}>
+      <Link href={href} onClick={onClick} className={sharedClasses} {...props}>
         {innerContent}
-      </button>
+      </Link>
     );
   }
 
   return (
-    <Link href={href} className={sharedClasses} {...props}>
+    <button type="button" onClick={onClick} className={sharedClasses} {...props}>
       {innerContent}
-    </Link>
+    </button>
   );
 }
 
@@ -123,18 +123,18 @@ export function FindBookingButton({
     </>
   );
 
-  if (onClick || !href) {
+  if (href) {
     return (
-      <button type="button" onClick={onClick} className={sharedClasses} {...props}>
+      <Link href={href} onClick={onClick} className={sharedClasses} {...props}>
         {innerContent}
-      </button>
+      </Link>
     );
   }
 
   return (
-    <Link href={href} className={sharedClasses} {...props}>
+    <button type="button" onClick={onClick} className={sharedClasses} {...props}>
       {innerContent}
-    </Link>
+    </button>
   );
 }
 

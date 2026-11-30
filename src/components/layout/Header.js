@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { Phone, Sparkles } from "lucide-react";
+import { Phone, Search, Sparkles } from "lucide-react";
 import { BrandMark } from "@/components/layout/BrandMark";
 import { NavLinks } from "@/components/layout/NavLinks";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
@@ -32,6 +32,22 @@ export async function Header() {
           <div className="hidden md:inline-flex shrink-0">
             <LanguageSwitcher />
           </div>
+
+          {/* Find Booking (Laptop & Desktop) */}
+          <Link
+            href="/booking/lookup"
+            aria-label={t("findBooking") || "Find Booking"}
+            className="group relative hidden lg:inline-flex h-8.5 xl:h-9.5 select-none items-center justify-center gap-1.5 xl:gap-2 overflow-hidden rounded-xl border border-[#C6A052]/70 bg-gradient-to-r from-[#0E2442] via-[#14355E] to-[#0E2442] px-2.5 xl:px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-[#F3DE9E] shadow-[0_2px_8px_rgba(0,0,0,0.25)] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:scale-[1.03] hover:border-[#F3DE9E] hover:from-[#1A3F6E] hover:via-[#245796] hover:to-[#1A3F6E] hover:text-white hover:shadow-[0_0_24px_rgba(198,160,82,0.55),0_6px_16px_rgba(16,43,80,0.45)] active:translate-y-0 active:scale-[0.98] shrink-0 whitespace-nowrap leading-none"
+          >
+            <Search
+              className="h-3.5 w-3.5 shrink-0 text-[#E4C987] transition-all duration-300 ease-out group-hover:rotate-12 group-hover:scale-110 group-hover:text-white"
+              aria-hidden="true"
+            />
+            <span className="relative drop-shadow-xs whitespace-nowrap leading-none">
+              {t("findBooking") || "Find Booking"}
+            </span>
+            <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 ease-in-out group-hover:translate-x-full" />
+          </Link>
 
           {phone ? (
             <a

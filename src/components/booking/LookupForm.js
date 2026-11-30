@@ -125,7 +125,7 @@ export function LookupForm() {
           {...register("phone")}
         />
         {error ? <Notice tone="error">{error}</Notice> : null}
-        <Button type="submit" size="lg" loading={isSubmitting}>
+        <Button type="submit" size="lg" loading={isSubmitting} className="w-full sm:w-auto font-bold shadow-sm">
           {t("find")}
         </Button>
       </form>
