@@ -74,6 +74,9 @@ export async function generateMetadata({ params }) {
       site: "@srisakthilodge",
       creator: "@srisakthilodge",
     },
+    verification: {
+      google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+    },
     formatDetection: { telephone: false },
   };
 }
