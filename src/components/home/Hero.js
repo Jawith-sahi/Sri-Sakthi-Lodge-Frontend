@@ -5,6 +5,13 @@ import { SmartImage } from "@/components/ui/SmartImage";
 import { AvailabilityForm } from "@/components/booking/AvailabilityForm";
 import { getPrimaryPhone } from "@/config/lodge";
 
+const HERO_HIGHLIGHTS = [
+  { icon: "🛏", title: "Comfortable Rooms", subtitle: "at Affordable" },
+  { icon: "💎", title: "Excellent Service", subtitle: "Always" },
+  { icon: "📍", title: "Prime Location", subtitle: "Near Tourist Spots" },
+  { icon: "🎧", title: "24/7 Support", subtitle: "For Your Ease" },
+];
+
 export async function Hero({ imageUrl }) {
   const t = await getTranslations("hero");
   const tn = await getTranslations("nav");
@@ -24,13 +31,13 @@ export async function Hero({ imageUrl }) {
 
       {/* Subtle deep blue wash on left for text legibility like reference */}
       <div
-        className="absolute inset-0 -z-10 bg-gradient-to-r from-[#102B50]/95 via-[#102B50]/75 to-transparent sm:w-3/5"
+        className="absolute inset-0 -z-10 bg-gradient-to-r from-[#102B50]/95 via-[#102B50]/75 to-transparent sm:w-3/4 lg:w-3/5"
         aria-hidden="true"
       />
 
       <div className="container-page pt-16 pb-20 sm:pt-20 sm:pb-24 lg:pt-24 lg:pb-32">
         {/* Left-Aligned Headline Matching Reference Image 1 */}
-        <div className="max-w-xl text-left">
+        <div className="max-w-2xl text-left">
           <div className="flex items-center gap-2 pl-3 border-l-2 border-[#C6A052] text-xs font-bold uppercase tracking-widest text-[#E4C987]">
             <span>WELCOME TO SRI SAKTHI LODGE</span>
           </div>
@@ -43,8 +50,8 @@ export async function Hero({ imageUrl }) {
             Experience Excellence.
           </h1>
 
-          <p className="mt-4 max-w-lg text-sm sm:text-base text-slate-200 leading-relaxed font-normal">
-            A premium stay with modern amenities in the heart of Kanyakumari.
+          <p className="mt-4 max-w-xl text-sm sm:text-base lg:text-[1.0625rem] text-slate-200 leading-relaxed font-normal text-pretty">
+            A Clean, Comfortable &amp; Affordable Stay in the Heart of Kanyakumari.
           </p>
 
           <div className="mt-6 flex items-center gap-4">
@@ -65,45 +72,20 @@ export async function Hero({ imageUrl }) {
 
         {/* Micro-Highlight Badges: 2x2 grid on mobile view, 4-col grid on desktop */}
         <div className="mt-6 rounded-2xl bg-white/95 backdrop-blur-md p-2.5 sm:p-4 shadow-lg border border-[#D0DEEC] grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4 text-primary-900">
-          <div className="flex items-center gap-2 sm:gap-3 p-2 sm:p-0 rounded-xl bg-slate-50/70 sm:bg-transparent border border-slate-200/50 sm:border-none min-w-0">
-            <div className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full bg-[#E4C987]/20 border border-[#C6A052]/30 text-[#C6A052]">
-              <span className="text-xs sm:text-base font-bold">🛏</span>
+          {HERO_HIGHLIGHTS.map(({ icon, title, subtitle }) => (
+            <div
+              key={title}
+              className="flex items-center gap-2 sm:gap-3 p-2.5 sm:p-1 lg:p-0 rounded-xl bg-slate-50/70 sm:bg-transparent border border-slate-200/50 sm:border-none min-w-0"
+            >
+              <div className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full bg-[#E4C987]/20 border border-[#C6A052]/30 text-[#C6A052]">
+                <span className="text-xs sm:text-base font-bold">{icon}</span>
+              </div>
+              <div className="min-w-0">
+                <p className="text-[11px] sm:text-xs font-bold text-primary-950 leading-tight">{title}</p>
+                <p className="text-[10px] sm:text-[0.7rem] text-muted leading-tight mt-0.5">{subtitle}</p>
+              </div>
             </div>
-            <div className="min-w-0">
-              <p className="text-[11px] sm:text-xs font-bold text-primary-950 truncate">Premium Rooms</p>
-              <p className="text-[9px] sm:text-[0.7rem] text-muted truncate">for Your Comfort</p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 sm:gap-3 p-2 sm:p-0 rounded-xl bg-slate-50/70 sm:bg-transparent border border-slate-200/50 sm:border-none min-w-0">
-            <div className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full bg-[#E4C987]/20 border border-[#C6A052]/30 text-[#C6A052]">
-              <span className="text-xs sm:text-base font-bold">💎</span>
-            </div>
-            <div className="min-w-0">
-              <p className="text-[11px] sm:text-xs font-bold text-primary-950 truncate">Excellent Service</p>
-              <p className="text-[9px] sm:text-[0.7rem] text-muted truncate">Always</p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 sm:gap-3 p-2 sm:p-0 rounded-xl bg-slate-50/70 sm:bg-transparent border border-slate-200/50 sm:border-none min-w-0">
-            <div className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full bg-[#E4C987]/20 border border-[#C6A052]/30 text-[#C6A052]">
-              <span className="text-xs sm:text-base font-bold">📍</span>
-            </div>
-            <div className="min-w-0">
-              <p className="text-[11px] sm:text-xs font-bold text-primary-950 truncate">Prime Location</p>
-              <p className="text-[9px] sm:text-[0.7rem] text-muted truncate">Near Tourist Spots</p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 sm:gap-3 p-2 sm:p-0 rounded-xl bg-slate-50/70 sm:bg-transparent border border-slate-200/50 sm:border-none min-w-0">
-            <div className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full bg-[#E4C987]/20 border border-[#C6A052]/30 text-[#C6A052]">
-              <span className="text-xs sm:text-base font-bold">🎧</span>
-            </div>
-            <div className="min-w-0">
-              <p className="text-[11px] sm:text-xs font-bold text-primary-950 truncate">24/7 Support</p>
-              <p className="text-[9px] sm:text-[0.7rem] text-muted truncate">For Your Ease</p>
-            </div>
-          </div>
+          ))}
         </div>
       </div>
     </section>
