@@ -3,11 +3,13 @@ import { NextIntlClientProvider } from "next-intl";
 import { Toaster } from "sonner";
 import { cormorant, manrope } from "@/lib/fonts";
 import { NavigationProgress } from "@/components/common/NavigationProgress";
+import { SITE_ICONS } from "@/seo/config/site.config";
 import en from "@/messages/en.json";
 
 // Admin is English-only, never indexed, and not under a locale prefix.
 export const metadata = {
   title: { default: "Admin | Sri Sakthi Lodge", template: "%s | Admin" },
+  icons: SITE_ICONS,
   robots: { index: false, follow: false, nocache: true },
 };
 

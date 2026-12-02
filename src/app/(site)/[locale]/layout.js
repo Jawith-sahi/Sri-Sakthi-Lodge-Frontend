@@ -20,7 +20,7 @@ import { AnnouncementBanner } from "@/components/layout/AnnouncementBanner";
 import { NavigationProgress } from "@/components/common/NavigationProgress";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { webSiteJsonLd, organizationJsonLd } from "@/lib/seo/jsonld";
-import { CANONICAL_ORIGIN } from "@/seo/config/site.config";
+import { CANONICAL_ORIGIN, DEFAULT_OG_IMAGE, DEFAULT_THUMBNAIL_IMAGE, SITE_ICONS } from "@/seo/config/site.config";
 import { LOCALE_LABELS } from "@/constants/locales";
 
 // Only the namespaces used by client components are sent to the browser.
@@ -55,27 +55,25 @@ export async function generateMetadata({ params }) {
     title: { default: t("defaultTitle"), template: `%s | ${lodge.name}` },
     description: t("defaultDescription"),
     applicationName: lodge.name,
-    icons: {
-      icon: [
-        { url: "/favicon.ico", sizes: "any" },
-        { url: "/icon.png", sizes: "192x192", type: "image/png" },
-        { url: "/logo-small.png", sizes: "192x192", type: "image/png" },
-      ],
-      shortcut: "/favicon.ico",
-      apple: [
-        { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
-      ],
-    },
+    manifest: "/manifest.webmanifest",
+    icons: SITE_ICONS,
     openGraph: {
       siteName: lodge.name,
       type: "website",
       images: [
         {
-          url: "/og-default.jpg",
-          width: 1200,
-          height: 630,
-          alt: "Sri Sakthi Lodge Kanyakumari",
-          type: "image/jpeg",
+          url: DEFAULT_OG_IMAGE.url,
+          width: DEFAULT_OG_IMAGE.width,
+          height: DEFAULT_OG_IMAGE.height,
+          alt: DEFAULT_OG_IMAGE.alt,
+          type: DEFAULT_OG_IMAGE.type,
+        },
+        {
+          url: DEFAULT_THUMBNAIL_IMAGE.url,
+          width: DEFAULT_THUMBNAIL_IMAGE.width,
+          height: DEFAULT_THUMBNAIL_IMAGE.height,
+          alt: DEFAULT_THUMBNAIL_IMAGE.alt,
+          type: DEFAULT_THUMBNAIL_IMAGE.type,
         },
       ],
     },

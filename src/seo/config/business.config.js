@@ -1,5 +1,5 @@
 import { lodge, getPublicPhones, getPrimaryPhone, getAddressLine } from "@/config/lodge";
-import { CANONICAL_ORIGIN } from "./site.config";
+import { CANONICAL_ORIGIN, DEFAULT_PREVIEW_IMAGES } from "./site.config";
 
 /**
  * Enterprise Business Identity Configuration for Local SEO & Schema.org
@@ -11,8 +11,8 @@ export const BUSINESS_CONFIG = {
   description:
     "Premium, hygienic and comfortable accommodation with A/C and Non-A/C rooms, 24/7 room service, and secure parking in Kanyakumari District, Tamil Nadu.",
   url: CANONICAL_ORIGIN,
-  logo: `${CANONICAL_ORIGIN}/branding/logo.png`,
-  image: `${CANONICAL_ORIGIN}/images/hero.jpg`,
+  logo: `${CANONICAL_ORIGIN}/icon-512.png`,
+  image: DEFAULT_PREVIEW_IMAGES,
   
   // Strict NAP (Name, Address, Phone)
   address: {

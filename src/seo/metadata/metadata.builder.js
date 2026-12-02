@@ -1,4 +1,4 @@
-import { CANONICAL_ORIGIN, DEFAULT_OG_IMAGE, OG_LOCALES, TWITTER_CONFIG } from "../config/site.config";
+import { CANONICAL_ORIGIN, DEFAULT_OG_IMAGE, DEFAULT_THUMBNAIL_IMAGE, OG_LOCALES, TWITTER_CONFIG } from "../config/site.config";
 import { BUSINESS_CONFIG } from "../config/business.config";
 import { SEO_DEFAULTS } from "../config/seo.defaults";
 import { buildAbsoluteUrl, buildLanguageAlternates, cleanPath } from "./canonical.builder.js";
@@ -42,30 +42,45 @@ export function createPageMetadata({
   const metaDescription = description || defaults.defaultDescription;
   const metaKeywords = keywords || defaults.keywords;
 
-  // Resolve Open Graph Image
-  let ogImageObject;
+  // Resolve Open Graph Image(s)
+  let ogImages;
+  let thumbnailUrl;
   if (!image) {
-    ogImageObject = {
-      ...DEFAULT_OG_IMAGE,
-      url: `${CANONICAL_ORIGIN}${DEFAULT_OG_IMAGE.url}`,
-    };
+    ogImages = [
+      {
+        ...DEFAULT_OG_IMAGE,
+        url: `${CANONICAL_ORIGIN}${DEFAULT_OG_IMAGE.url}`,
+      },
+      {
+        ...DEFAULT_THUMBNAIL_IMAGE,
+        url: `${CANONICAL_ORIGIN}${DEFAULT_THUMBNAIL_IMAGE.url}`,
+      },
+    ];
+    thumbnailUrl = `${CANONICAL_ORIGIN}${DEFAULT_THUMBNAIL_IMAGE.url}`;
   } else if (typeof image === "string") {
     const fullUrl = image.startsWith("http") ? image : `${CANONICAL_ORIGIN}${cleanPath(image)}`;
-    ogImageObject = {
-      url: fullUrl,
-      width: 1200,
-      height: 630,
-      alt: plainTitle,
-      type: image.endsWith(".png") ? "image/png" : "image/jpeg",
-    };
+    ogImages = [
+      {
+        url: fullUrl,
+        width: 1200,
+        height: 630,
+        alt: plainTitle,
+        type: image.endsWith(".png") ? "image/png" : "image/jpeg",
+      },
+    ];
+    thumbnailUrl = fullUrl;
   } else {
-    ogImageObject = {
-      url: image.url.startsWith("http") ? image.url : `${CANONICAL_ORIGIN}${cleanPath(image.url)}`,
-      width: image.width || 1200,
-      height: image.height || 630,
-      alt: image.alt || plainTitle,
-      type: image.type || "image/jpeg",
-    };
+    const fullUrl = image.url.startsWith("http") ? image.url : `${CANONICAL_ORIGIN}${cleanPath(image.url)}`;
+    ogImages = [
+      {
+        url: fullUrl,
+        width: image.width || 1200,
+        height: image.height || 630,
+        alt: image.alt || plainTitle,
+        type: image.type || "image/jpeg",
+      },
+    ];
+    thumbnailUrl = fullUrl;
   }
 
   const ogLocale = OG_LOCALES[locale] || "en_IN";
@@ -82,6 +97,9 @@ export function createPageMetadata({
       canonical: canonicalUrl,
       languages: alternates,
     },
+    other: {
+      thumbnail: thumbnailUrl,
+    },
     openGraph: {
       title: plainTitle,
       description: metaDescription,
@@ -90,7 +108,7 @@ export function createPageMetadata({
       locale: ogLocale,
       alternateLocale: alternateOgLocales,
       type,
-      images: [ogImageObject],
+      images: ogImages,
       ...(publishedTime ? { publishedTime } : {}),
       ...(modifiedTime ? { modifiedTime } : {}),
     },
@@ -100,7 +118,7 @@ export function createPageMetadata({
       creator: TWITTER_CONFIG.creator,
       title: plainTitle,
       description: metaDescription,
-      images: [ogImageObject.url],
+      images: [ogImages[0].url],
     },
     robots: noindex
       ? {

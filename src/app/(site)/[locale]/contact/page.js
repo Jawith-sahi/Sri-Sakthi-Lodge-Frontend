@@ -9,6 +9,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { loadContent, loadFaq } from "@/lib/content";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { faqJsonLd, lodgingBusinessJsonLd } from "@/lib/seo/jsonld";
+import { DEFAULT_PREVIEW_IMAGES } from "@/seo/config/site.config";
 
 export async function generateMetadata({ params }) {
   const { locale } = await params;
@@ -30,7 +31,7 @@ export default async function ContactPage({ params }) {
 
   return (
     <>
-      <JsonLd data={[lodgingBusinessJsonLd({ locale, description, image: "/og-default.jpg" }), faqJsonLd(faq)]} />
+      <JsonLd data={[lodgingBusinessJsonLd({ locale, description, image: DEFAULT_PREVIEW_IMAGES }), faqJsonLd(faq)]} />
       <PageHeader title={t("heading")} subtitle={t("intro")} />
       <Breadcrumbs items={[{ name: tNav("home"), href: "/" }, { name: tNav("contact") }]} />
 

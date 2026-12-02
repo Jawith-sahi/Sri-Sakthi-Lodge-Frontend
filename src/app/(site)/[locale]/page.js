@@ -22,6 +22,7 @@ import { settle } from "@/lib/api/client";
 import { loadAttractions, loadContent, loadFaq } from "@/lib/content";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { faqJsonLd, lodgingBusinessJsonLd } from "@/lib/seo/jsonld";
+import { DEFAULT_PREVIEW_IMAGES } from "@/seo/config/site.config";
 import { pick } from "@/lib/utils/localize";
 
 export async function generateMetadata({ params }) {
@@ -63,7 +64,7 @@ export default async function HomePage({ params }) {
     <>
       <JsonLd
         data={[
-          lodgingBusinessJsonLd({ locale, description: metaDescription, image: "/og-default.jpg", reviews }),
+          lodgingBusinessJsonLd({ locale, description: metaDescription, image: DEFAULT_PREVIEW_IMAGES, reviews }),
           faqJsonLd(faq),
         ]}
       />

@@ -1,8 +1,8 @@
 import { BUSINESS_CONFIG } from "../config/business.config";
-import { CANONICAL_ORIGIN } from "../config/site.config";
+import { CANONICAL_ORIGIN, DEFAULT_THUMBNAIL_IMAGE } from "../config/site.config";
 
 /**
- * Builds Schema.org/WebSite with Google Sitelinks SearchAction.
+ * Builds Schema.org/WebSite with Google Sitelinks SearchAction and primary preview image.
  * @param {string} locale
  * @returns {Object}
  */
@@ -15,6 +15,12 @@ export function buildWebSiteSchema(locale = "en") {
     alternateName: "Sri Sakthi Lodge Kanyakumari",
     url: `${CANONICAL_ORIGIN}/${locale}`,
     inLanguage: [locale, "en", "ta"],
+    image: {
+      "@type": "ImageObject",
+      url: `${CANONICAL_ORIGIN}${DEFAULT_THUMBNAIL_IMAGE.url}`,
+      width: DEFAULT_THUMBNAIL_IMAGE.width,
+      height: DEFAULT_THUMBNAIL_IMAGE.height,
+    },
     potentialAction: {
       "@type": "SearchAction",
       target: {
@@ -37,7 +43,12 @@ export function buildOrganizationSchema() {
     "@id": `${CANONICAL_ORIGIN}/#organization`,
     name: BUSINESS_CONFIG.legalName,
     url: CANONICAL_ORIGIN,
-    logo: BUSINESS_CONFIG.logo,
+    logo: {
+      "@type": "ImageObject",
+      url: BUSINESS_CONFIG.logo,
+      width: 512,
+      height: 512,
+    },
     contactPoint: [
       {
         "@type": "ContactPoint",
